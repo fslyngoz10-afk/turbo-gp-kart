@@ -1,0 +1,10 @@
+# Render.com "Blueprint": depoyu bağlayınca tek tıkla kurulur
+services:
+  - type: web
+    name: turbo-gp-kart
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    autoDeploy: true

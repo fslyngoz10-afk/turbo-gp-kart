@@ -1,0 +1,188 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e1c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Turbo GP Kart">
+<title>Turbo GP Kart</title>
+<!-- Piksel yazı tipi (çevrimiçiyken yüklenir; çevrimdışıyken monospace yedeği kullanılır) -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="online.css">
+<script>window.DOM_UI = true;</script>
+</head><body data-st="menu">
+
+<!-- ======================= SAHNE: canvas + HUD ======================= -->
+<div id="stage">
+  <canvas id="c"></canvas>
+
+  <div id="fx">
+    <div class="vig"></div>
+    <div class="lines"><i></i><i></i></div>
+    <div class="glow"></div>
+    <div class="hit"></div>
+    <div class="flash"></div>
+  </div>
+
+  <div id="hud">
+    <div id="tl">
+      <div id="posBox" class="px">
+        <div id="pos">1<small>/6</small></div>
+        <div id="posMeta">
+          <div class="lbl">SIRA</div>
+          <div id="lapTxt">TUR <b>1</b>/3</div>
+          <div id="lapBar"><i></i><div id="lapSeg"></div></div>
+        </div>
+      </div>
+      <div id="board" class="px"></div>
+    </div>
+    <div id="ovt"></div>
+
+    <div id="lapToast" class="px"><div class="a">TUR TAMAM</div><div class="b">00:00.00</div><div class="c"></div></div>
+
+    <div id="tr">
+      <div id="mmBox" class="px"><canvas id="mm" width="320" height="180"></canvas><div class="tag" id="mmTag"></div></div>
+      <div id="timeBox" class="px">
+        <div class="lbl">SÜRE</div>
+        <div id="time">00:00.00</div>
+        <div id="bestRow"><span>EN İYİ TUR</span><b id="best">--</b></div>
+      </div>
+    </div>
+
+    <div id="mid">
+      <div id="alert"></div>
+      <div id="drift" class="px">
+        <div class="top"><span id="dName">DRİFT</span><span id="dLv">SEVİYE 0</span></div>
+        <div id="dBar"><i></i><b id="dM1"></b></div>
+      </div>
+      <div id="turbo">★ TURBO! ★</div>
+    </div>
+
+    <div id="br">
+      <div id="gear" class="px"><span class="lbl">VİTES</span><b>1</b></div>
+      <div id="gauge" class="px">
+        <svg viewBox="0 0 125 96" aria-hidden="true">
+          <path id="gTrack" fill="none" stroke="#050814" stroke-width="10" stroke-linecap="butt"/>
+          <path id="gRpm" fill="none" stroke="#5ee0ff" stroke-width="3" stroke-linecap="butt" opacity=".8"/>
+          <path id="gArc" fill="none" stroke="#3ddc6a" stroke-width="7" stroke-linecap="butt"/>
+          <g id="gTicks" stroke="#8d9bc7" stroke-width="1.2"></g>
+          <rect id="gDot" width="5" height="5" fill="#fff" stroke="#000" stroke-width="1"/>
+        </svg>
+        <div id="spd">0</div><div id="kmh">KM/H</div>
+      </div>
+    </div>
+
+    <div id="bl">
+      <button class="hbtn" id="bMenu" tabindex="-1"><kbd>ESC</kbd><span>MENÜ</span></button>
+      <button class="hbtn" id="bSnd" tabindex="-1"><kbd>N</kbd><span>SES</span></button>
+    </div>
+  </div>
+
+  <div id="count">
+    <div id="goStripe"></div>
+    <div id="lights" class="px"><i></i><i></i><i></i></div>
+    <div id="ring"></div>
+    <div id="bigNum">3</div>
+  </div>
+</div>
+
+<!-- ======================= DOKUNMATİK PAD + İPUCU ======================= -->
+<div id="rotate">📱↻ TELEFONU YATAY ÇEVİR</div>
+<div id="pad"><div><button data-k="left">◀</button><button data-k="right">▶</button></div><div><button data-k="drift">DRİFT</button><button data-k="down">▼</button><button data-k="up">▲</button></div></div>
+<div id="hint">
+  <span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> sür</span>
+  <span><kbd>BOŞLUK</kbd> drift → bırakınca turbo</span>
+  <span><kbd>ESC</kbd> menü</span>
+  <span><kbd>M</kbd> pist</span>
+  <span><kbd>N</kbd> ses</span>
+</div>
+
+<!-- ======================= ANA MENÜ ======================= -->
+<section id="menu" class="screen on">
+  <div class="bd"></div>
+  <div class="mtop">
+    <button class="hbtn" id="mSnd" tabindex="-1"><kbd>N</kbd><span>SES</span></button>
+    <button class="hbtn" id="mFs" tabindex="-1"><span>TAM EKRAN</span></button>
+  </div>
+  <div class="mwrap">
+    <div class="mleft">
+      <div class="logo" id="logo"></div>
+      <div class="tagline">6 KART · 7 PİST · DRİFT &amp; TURBO · RAMPALAR</div>
+      <div id="mlist"></div>
+      <div class="mhint">
+        <span><kbd class="k">↑</kbd><kbd class="k">↓</kbd> seç</span>
+        <span><kbd class="k">←</kbd><kbd class="k">→</kbd> değiştir</span>
+        <span><kbd class="k">ENTER</kbd> onayla</span>
+        <span><kbd class="k">ESC</kbd> geri</span>
+      </div>
+      <div class="help" id="mhelp">
+        <div class="r"><kbd class="k">↑</kbd><kbd class="k">W</kbd> gaz &nbsp; <kbd class="k">↓</kbd><kbd class="k">S</kbd> fren / geri</div>
+        <div class="r"><kbd class="k">←</kbd><kbd class="k">→</kbd><kbd class="k">A</kbd><kbd class="k">D</kbd> direksiyon</div>
+        <div class="r"><kbd class="k">BOŞLUK</kbd><kbd class="k">SHIFT</kbd> drift — bırakınca <span style="color:var(--y)">TURBO</span></div>
+        <div class="r"><kbd class="k">ESC</kbd> menü &nbsp; <kbd class="k">M</kbd> pist &nbsp; <kbd class="k">N</kbd> ses</div>
+      </div>
+    </div>
+    <div class="mright">
+      <div class="tcard" id="tcard">
+        <div class="hd"><span class="lbl">PİST SEÇ</span><span class="no" id="tno">1/7</span></div>
+        <div class="tview" id="tview"><button class="tnav l" id="tPrev" tabindex="-1">◀</button><button class="tnav r" id="tNext" tabindex="-1">▶</button></div>
+        <div class="tname" id="tname"></div>
+        <div class="tsub" id="tsub"></div>
+        <div class="tmeta" id="tmeta"></div>
+        <div class="dots" id="tdots"></div>
+      </div>
+    </div>
+  </div>
+  <div class="parade" id="parade"><div class="curb"></div><div class="road"></div></div>
+</section>
+
+<!-- ======================= YARIŞ ÖNCESİ ======================= -->
+<section id="ready" class="screen">
+  <div class="bd"></div>
+  <div class="lower">
+    <div id="rBanner"><div class="a"><span id="rName">SAHİL GP</span></div><div class="b"><span id="rSub">Kıyı</span><div class="stars" id="rStars"></div></div></div>
+    <button id="rStart" tabindex="-1"><span>BAŞLAMAK İÇİN</span><kbd>ENTER</kbd><span>veya DOKUN</span></button>
+    <div id="rRow">
+      <button class="hbtn" id="rPrev" tabindex="-1"><kbd>M</kbd><span>◀ PİST</span></button>
+      <button class="hbtn" id="rNext" tabindex="-1"><span>PİST ▶</span><kbd>M</kbd></button>
+      <button class="hbtn" id="rMenu" tabindex="-1"><kbd>ESC</kbd><span>MENÜ</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= SONUÇ / PODYUM ======================= -->
+<section id="done" class="screen">
+  <div class="bd"></div>
+  <canvas id="confetti"></canvas>
+  <div class="dwrap">
+    <div class="dl">
+      <div class="dttl"><div class="flag"></div><span id="dTrack" class="sh">YARIŞ BİTTİ</span><div class="flag"></div></div>
+      <div id="dPlace">1<small>.</small></div>
+      <div id="dMsg">ŞAMPİYON!</div>
+      <div class="podium" id="podium"></div>
+    </div>
+    <div class="dr">
+      <div class="rtable"><div class="rhead"><span>SIRALAMA</span><span>SÜRE</span></div><div id="rlist"></div></div>
+      <div class="dstats">
+        <div class="stat"><div class="l">SÜREN</div><div class="v" id="sTime">--</div></div>
+        <div class="stat"><div class="l">EN İYİ TUR</div><div class="v" id="sBest">--</div></div>
+        <div class="stat rec" id="sRec"><div><div class="l" id="sRecL">REKOR</div><div class="v" id="sRecV">--</div></div><div class="v" id="sRecB"></div></div>
+      </div>
+      <div class="dbtns" id="dbtns">
+        <button class="mi primary" id="dAgain" tabindex="-1"><span class="lb">TEKRAR YARIŞ</span><kbd class="k">ENTER</kbd></button>
+        <button class="mi" id="dMenu" tabindex="-1"><span class="lb">MENÜ</span><kbd class="k">ESC</kbd></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="config.js"></script>
+<script src="game.js"></script>
+<script src="ui.js"></script>
+<script src="online.js"></script>
+</body></html>
