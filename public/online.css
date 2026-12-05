@@ -53,5 +53,9 @@
 @media (orientation:portrait) and (pointer:coarse){
   body[data-st="ready"] #rotate,body[data-st="count"] #rotate,body[data-st="race"] #rotate{display:block}
 }
+@media (orientation:portrait){
+  html.touch body[data-st="ready"] #rotate,html.touch body[data-st="count"] #rotate,html.touch body[data-st="race"] #rotate{display:block}
+}
+html.rot #rotate{display:none!important}   /* döndürürken ipucu yanıp sönmesin */
 html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 input,textarea{-webkit-user-select:text;user-select:text}

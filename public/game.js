@@ -891,12 +891,21 @@ addEventListener('keyup', e => k[e.code] = 0);
   zone.addEventListener('pointermove', e => { if (e.pointerId === id) { upd(e); e.preventDefault(); } });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => zone.addEventListener(ev, e => { if (e.pointerId === id || ev === 'lostpointercapture') reset(); }));
   setInterval(() => { if (id !== null && (state == 'menu' || state == 'done')) reset(); }, 300);
+  // güvenlik ağı: parmak joystick alanı dışında kalkarsa / ekran döner / uygulama arka plana giderse joystick takılı kalmasın
+  addEventListener('pointerup', e => { if (e.pointerId === id) reset(); }, true);
+  addEventListener('pointercancel', e => { if (e.pointerId === id) reset(); }, true);
+  addEventListener('pointermove', e => { if (id !== null && e.pointerId === id) upd(e); }, true);   // yakalama başarısız olsa da izler
+  addEventListener('touchend', e => { if (!e.touches || e.touches.length === 0) reset(); }, { passive: true, capture: true });
+  addEventListener('touchcancel', () => reset(), { passive: true, capture: true });
+  addEventListener('turbo-release', reset);
 })();
 
 document.querySelectorAll('#pad button').forEach(b => {
   const n = b.dataset.k;
   b.onpointerdown = e => { tc[n] = 1; if (state == 'menu') { menuKey({ left: 'ArrowLeft', right: 'ArrowRight', up: 'ArrowUp', down: 'ArrowDown', drift: 'Enter' }[n]); return; } if (state == 'ready') begin(); if (state == 'done') { if (window.ONLINE && ONLINE.again()) return; reset(true); } };
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => tc[n] = 0));
+  addEventListener('turbo-release', () => { tc[n] = 0; });              // ekran dönünce / arka plana gidince buton basılı kalmasın
+  addEventListener('touchend', e => { if (!e.touches || e.touches.length === 0) tc[n] = 0; }, { passive: true, capture: true });
 });
 
 cv.onpointerdown = e => {
