@@ -499,3 +499,14 @@ html.touch #hint{display:none}
   html.touch #stage{width:100%}
   html.touch #pad{--jr:clamp(44px,calc(var(--vw,1vw)*13),64px);--bs:clamp(54px,calc(var(--vw,1vw)*16),76px)}
 }
+
+
+/* ---------------- TELEFON MODU (v19): titremeyi azalt ----------------
+   Telefon GPU'sunda tarama çizgisi katmanı, hız çizgileri (maske + konik gradyan) ve sürekli yanıp sönen
+   parlama katmanları canvas üstünde her karede yeniden çizilip titremeye yol açıyordu. */
+html.touch #stage::after{display:none}
+html.touch #fx .lines{display:none}
+html.touch #fx .glow.on{animation:none;opacity:.85}
+html.touch #fx .vig{background:radial-gradient(ellipse at center,transparent 62%,rgba(0,0,0,.4) 100%)}
+html.touch #stage{contain:layout paint style;transform:translateZ(0)}
+html.touch #hud{will-change:auto}

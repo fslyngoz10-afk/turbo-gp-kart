@@ -1,4 +1,4 @@
-/* Turbo GP Kart — ekran döndürme / dokunmatik yardımcısı (v18)
+/* Turbo GP Kart — ekran döndürme / dokunmatik yardımcısı (v19)
    Neden var?
    - Telefon yan çevrilince tarayıcı ekran ölçüsünü birkaç kez art arda değiştirir (özellikle iOS ve
      adres çubuğu olan Android). CSS'teki 100dvh her seferinde sahneyi yeniden boyutlandırıp titretiyordu.
@@ -17,7 +17,9 @@
     || (mm('(any-pointer:coarse)') && !mm('(any-hover:hover) and (any-pointer:fine)'))
     || (navigator.maxTouchPoints > 0 && (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)
         || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)));   // iPadOS "masaüstü" kimliği
-  if (isTouch) root.classList.add('touch');
+  const smallTouch = ('ontouchstart' in window) && Math.min(screen.width || 9999, screen.height || 9999) <= 900;   // küçük ekran + dokunuş = telefon/tablet
+  window.TURBO_VIEW = 19;
+  if (isTouch || smallTouch) root.classList.add('touch');
   addEventListener('touchstart', () => root.classList.add('touch'), { once: true, passive: true, capture: true });
 
   /* ---- ölçü (px) -> --vw / --vh ---- */
@@ -58,4 +60,20 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) release(); else measure(true); });
   document.addEventListener('focusout', () => setTimeout(() => measure(), 250));    // klavye kapandı -> ölçüyü yenile
   document.addEventListener('contextmenu', e => { if (root.classList.contains('touch') && !/^(INPUT|TEXTAREA)$/.test((e.target && e.target.tagName) || '')) e.preventDefault(); });
+
+  /* ---- kontrol ekranı: adresin sonuna ?debug ekle (örn. .../?debug) ---- */
+  if (/[?&]debug\b/.test(location.search)) {
+    const d = document.createElement('div');
+    d.style.cssText = 'position:fixed;left:4px;top:4px;z-index:9999;background:rgba(0,0,0,.8);color:#7CFF7C;font:11px/1.35 monospace;padding:5px 7px;pointer-events:none;white-space:pre';
+    const upd = () => {
+      const pad = document.getElementById('pad');
+      d.textContent = 'viewport.js v' + window.TURBO_VIEW + '\n' +
+        'html: ' + root.className + '\n' +
+        'coarse=' + mm('(pointer:coarse)') + ' any-coarse=' + mm('(any-pointer:coarse)') + ' hover=' + mm('(hover:hover)') + '\n' +
+        'maxTouch=' + navigator.maxTouchPoints + ' ontouch=' + ('ontouchstart' in window) + '\n' +
+        'inner=' + innerWidth + 'x' + innerHeight + ' dpr=' + devicePixelRatio + '\n' +
+        'pad=' + (pad ? getComputedStyle(pad).display + '/' + getComputedStyle(pad).visibility : 'YOK') + ' st=' + document.body.dataset.st;
+    };
+    document.addEventListener('DOMContentLoaded', () => { document.body.appendChild(d); upd(); setInterval(upd, 500); });
+  }
 })();
