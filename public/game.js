@@ -732,6 +732,7 @@ const DIFFS = [
   { name: 'ZOR',    spd: 1.02,  rub: 1.2 }
 ];
 const LAP_OPTS = [1, 2, 3, 5, 7];
+let steerMode = 0;  // 0 = SOL/SAĞ DÜĞME, 1 = JOYSTICK
 let ctlMode = 0;   // 0 = OTOMATİK (otomatik gaz + yol asistanı, dokunmatikte), 1 = MANUEL (her şey oyuncuda)
 let diffIdx = 1, menuSel = 0, resumeRace = false, showHelp = false, savedMap = 0;
 try {
@@ -741,11 +742,12 @@ try {
   if (sv.m >= 0 && sv.m < MAPS.length) savedMap = sv.m | 0;
   if (sv.s === 0) SFX.on = false;
   if (sv.c === 1) ctlMode = 1;
+  if (sv.k === 1) steerMode = 1;
 } catch (e) {}
-function applyCtlMode() { try { document.documentElement.classList.toggle('manual', ctlMode === 1); } catch (e) {} }
+function applyCtlMode() { try { const r = document.documentElement.classList; r.toggle('manual', ctlMode === 1); r.toggle('stick', steerMode === 1); tc.ax = 0; } catch (e) {} }
 applyCtlMode();
 function saveSettings() {
-  try { localStorage.setItem('turboGpKart', JSON.stringify({ d: diffIdx, l: LAPS, m: mapIdx, s: SFX.on ? 1 : 0, c: ctlMode })); } catch (e) {}
+  try { localStorage.setItem('turboGpKart', JSON.stringify({ d: diffIdx, l: LAPS, m: mapIdx, s: SFX.on ? 1 : 0, c: ctlMode, k: steerMode })); } catch (e) {}
 }
 // Zorluk yıldızları: glif yerine çizilen, her yerde görünen sarı yıldızlar
 function drawStar(cx, cy, r, on) {
@@ -776,6 +778,7 @@ function menuItems() {
   a.push({ id: 'map', label: 'PİST', val: MAPS[mapIdx].name, arrows: 1, stars: MAPS[mapIdx].ai.stars });
   a.push({ id: 'diff', label: 'BOT ZORLUĞU', val: DIFFS[diffIdx].name, arrows: 1 });
   a.push({ id: 'laps', label: 'TUR SAYISI', val: String(LAPS), arrows: 1 });
+  a.push({ id: 'steer', label: 'DİREKSİYON', val: steerMode ? 'JOYSTICK' : 'DÜĞME', arrows: 1 });
   a.push({ id: 'ctl', label: 'KONTROL', val: ctlMode ? 'MANUEL' : 'OTOMATİK', arrows: 1 });
   a.push({ id: 'help', label: 'KONTROLLER', val: showHelp ? 'GİZLE' : 'GÖSTER' });
   return a;
@@ -787,6 +790,7 @@ function openMenu() {
 function menuAdjust(dir) {
   const it = menuItems()[menuSel];
   if (!it) return;
+  if (it.id == 'steer') { steerMode = steerMode ? 0 : 1; applyCtlMode(); saveSettings(); return; }
   if (it.id == 'ctl') {                      // kontrol modu: yarışı sıfırlamaz
     ctlMode = ctlMode ? 0 : 1; applyCtlMode(); saveSettings(); return;
   }
@@ -879,6 +883,39 @@ addEventListener('keydown', e => {
   }
 });
 addEventListener('keyup', e => k[e.code] = 0);
+
+// ---- SOL / SAĞ direksiyon düğmeleri: basılı tuttukça direksiyon yumuşakça açılır, parmağı kaydırınca yön değişir ----
+(() => {
+  const zone = document.getElementById('steerZone'); if (!zone) return;
+  const bl = zone.querySelector('.sl'), br = zone.querySelector('.sr');
+  let id = null, side = 0, hold = 0, raf = 0, last = 0;
+  const show = () => { bl.classList.toggle('dn', side < 0); br.classList.toggle('dn', side > 0); };
+  const tick = t => {
+    const dt = Math.min(.05, (t - last) / 1000 || .016); last = t;
+    if (side) { hold += dt; tc.ax = side * Math.min(1, .55 + hold / .28 * .45); }
+    raf = side ? requestAnimationFrame(tick) : 0;
+  };
+  const setSide = s => {
+    if (s === side) return;
+    side = s; hold = 0; show();
+    if (!s) tc.ax = 0; else { tc.ax = s * .55; if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+  };
+  const pick = e => { const r = zone.getBoundingClientRect(); return e.clientX < r.left + r.width / 2 ? -1 : 1; };
+  const release = () => { id = null; setSide(0); };
+  zone.addEventListener('pointerdown', e => {
+    if (id !== null || state == 'menu' || state == 'done') return;
+    id = e.pointerId; try { zone.setPointerCapture(id); } catch (x) {}
+    setSide(pick(e)); if (state == 'ready') begin(); e.preventDefault();
+  });
+  zone.addEventListener('pointermove', e => { if (e.pointerId === id) { setSide(pick(e)); e.preventDefault(); } });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => zone.addEventListener(ev, e => { if (e.pointerId === id || ev === 'lostpointercapture') release(); }));
+  addEventListener('pointerup', e => { if (e.pointerId === id) release(); }, true);
+  addEventListener('pointercancel', e => { if (e.pointerId === id) release(); }, true);
+  addEventListener('touchend', e => { if (!e.touches || e.touches.length === 0) release(); }, { passive: true, capture: true });
+  addEventListener('touchcancel', release, { passive: true, capture: true });
+  addEventListener('turbo-release', release);
+  setInterval(() => { if (id !== null && (state == 'menu' || state == 'done')) release(); }, 300);
+})();
 
 // ---- joystick (sol yarı: parmağı nereye koyarsan taban oraya gelir) ----
 // v21: geniş hareket alanı, büyük ölü bölge, yumuşak (üstel) eğri ve düşük geçiren filtre → hassasiyet düşük, kontrol hassas
