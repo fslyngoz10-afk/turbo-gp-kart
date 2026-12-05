@@ -497,13 +497,19 @@ function screens() {
   if (state !== 'done') { doneBuilt = false; if (cfRun) { cfRun = false; cfg.clearRect(0, 0, cf.width, cf.height); } }
   if (state === 'ready') { prevPos = 0; prevLap = -1; prevLs = 0; }
 }
+let hudT = 0;   // telefonda HUD ~15 kez/sn güncellenir (her karede değil): oyun daha akıcı çalışır
 function frame(now) {
-  if (state !== prevState) { screens(); prevState = state; }
+  const changed = state !== prevState;
+  if (changed) { screens(); prevState = state; hudT = 0; }
   if (state === 'menu') renderMenu();
   if (state === 'ready') renderReady();
   if (state === 'done') updDone();
-  if (cars.length && state !== 'menu' && state !== 'done') updHUD();
-  else if (state === 'menu' && resumeRace && cars.length) updHUD();
+  const hudGap = document.documentElement.classList.contains('touch') ? 66 : 0;
+  if (now - hudT >= hudGap) {
+    hudT = now;
+    if (cars.length && state !== 'menu' && state !== 'done') updHUD();
+    else if (state === 'menu' && resumeRace && cars.length) updHUD();
+  }
   updCount();
   updSndBtns();
   stepConfetti(now);

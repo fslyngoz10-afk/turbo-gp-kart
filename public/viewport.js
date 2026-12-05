@@ -1,4 +1,4 @@
-/* Turbo GP Kart — ekran döndürme / dokunmatik yardımcısı (v19)
+/* Turbo GP Kart — ekran döndürme / dokunmatik yardımcısı (v20)
    Neden var?
    - Telefon yan çevrilince tarayıcı ekran ölçüsünü birkaç kez art arda değiştirir (özellikle iOS ve
      adres çubuğu olan Android). CSS'teki 100dvh her seferinde sahneyi yeniden boyutlandırıp titretiyordu.
@@ -18,7 +18,7 @@
     || (navigator.maxTouchPoints > 0 && (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)
         || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)));   // iPadOS "masaüstü" kimliği
   const smallTouch = ('ontouchstart' in window) && Math.min(screen.width || 9999, screen.height || 9999) <= 900;   // küçük ekran + dokunuş = telefon/tablet
-  window.TURBO_VIEW = 19;
+  window.TURBO_VIEW = 20;
   if (isTouch || smallTouch) root.classList.add('touch');
   addEventListener('touchstart', () => root.classList.add('touch'), { once: true, passive: true, capture: true });
 
