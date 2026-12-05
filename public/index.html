@@ -93,7 +93,14 @@
 
 <!-- ======================= DOKUNMATİK PAD + İPUCU ======================= -->
 <div id="rotate">📱↻ TELEFONU YATAY ÇEVİR</div>
-<div id="pad"><div><button data-k="left">◀</button><button data-k="right">▶</button></div><div><button data-k="drift">DRİFT</button><button data-k="down">▼</button><button data-k="up">▲</button></div></div>
+<div id="pad">
+  <div id="joyZone"><div id="joy"><i id="joyKnob"></i></div></div>
+  <div id="btnZone">
+    <button data-k="down" class="brk">FREN</button>
+    <button data-k="drift" class="drf">DRİFT</button>
+    <button data-k="up" class="gas">GAZ</button>
+  </div>
+</div>
 <div id="hint">
   <span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> sür</span>
   <span><kbd>BOŞLUK</kbd> drift → bırakınca turbo</span>

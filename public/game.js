@@ -718,7 +718,7 @@ function selectMap(nextIdx) {
   reset(true);
 }
 
-function begin() { if (state == 'ready') { state = 'count'; cd = 0; SFX.beep(0); if (window.ONLINE) ONLINE.onBegin(); } }
+function begin() { if (state == 'ready') { try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} state = 'count'; cd = 0; SFX.beep(0); if (window.ONLINE) ONLINE.onBegin(); } }
 
 // ================= MENÜ =================
 const DIFFS = [
@@ -867,6 +867,32 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => k[e.code] = 0);
 
+// ---- joystick (sol yarı: parmağı nereye koyarsan taban oraya gelir) ----
+(() => {
+  const zone = document.getElementById('joyZone'), base = document.getElementById('joy'), knob = document.getElementById('joyKnob');
+  if (!zone) return;
+  let id = null, cx = 0, R = 50;
+  const reset = () => { id = null; tc.ax = 0; zone.classList.remove('on'); base.style.left = base.style.bottom = ''; knob.style.setProperty('--kx', '0px'); };
+  const upd = e => {
+    const dx = Math.max(-R, Math.min(R, e.clientX - cx)), v = dx / R, a = Math.abs(v), DZ = .12;
+    knob.style.setProperty('--kx', dx * .85 + 'px');
+    tc.ax = a < DZ ? 0 : Math.sign(v) * Math.min(1, (a - DZ) / (1 - DZ) * 1.15);
+  };
+  zone.addEventListener('pointerdown', e => {
+    if (id !== null || state == 'menu' || state == 'done') return;
+    id = e.pointerId; try { zone.setPointerCapture(id); } catch (x) {}
+    const r = zone.getBoundingClientRect(), jr = base.offsetWidth / 2; R = jr * .85;
+    const x = Math.max(jr + 6, Math.min(r.width - jr - 6, e.clientX - r.left)), y = Math.max(jr + 6, Math.min(r.height - 6, r.bottom - e.clientY));
+    base.style.left = x + 'px'; base.style.bottom = Math.max(jr + 6, y) + 'px'; cx = r.left + x;
+    zone.classList.add('on'); upd(e);
+    if (state == 'ready') begin();
+    e.preventDefault();
+  });
+  zone.addEventListener('pointermove', e => { if (e.pointerId === id) { upd(e); e.preventDefault(); } });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => zone.addEventListener(ev, e => { if (e.pointerId === id || ev === 'lostpointercapture') reset(); }));
+  setInterval(() => { if (id !== null && (state == 'menu' || state == 'done')) reset(); }, 300);
+})();
+
 document.querySelectorAll('#pad button').forEach(b => {
   const n = b.dataset.k;
   b.onpointerdown = e => { tc[n] = 1; if (state == 'menu') { menuKey({ left: 'ArrowLeft', right: 'ArrowRight', up: 'ArrowUp', down: 'ArrowDown', drift: 'Enter' }[n]); return; } if (state == 'ready') begin(); if (state == 'done') { if (window.ONLINE && ONLINE.again()) return; reset(true); } };
@@ -909,6 +935,7 @@ function ctl(c) {
     const s = inp();
     thr = (s.up ? 1 : 0) - (s.dn ? 1 : 0);
     st = (s.r ? 1 : 0) - (s.l ? 1 : 0);
+    if (!st && tc.ax) st = tc.ax;              // joystick: kısmi direksiyon
     dr = s.dr ? 1 : 0;
   } else {
     const AI = MAPS[mapIdx].ai, la = 4 + Math.floor(c.v / 55) + AI.look, t = S[(c.i + la) % N], t2 = S[(c.i + la + 1) % N];
