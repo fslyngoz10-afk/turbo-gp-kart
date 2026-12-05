@@ -680,6 +680,11 @@ const SFX = (() => {
 let cars = [], parts = [], state = 'ready', cd = 0, rt = 0, goT = 0;
 let cam = { x: 0, y: 60 }, OX = 0, OY = 0, T = 0, best = 0, flash = 0;
 const tc = {}, k = {};
+// ---- dokunmatik kolaylık modu: otomatik gaz + direksiyon asistanı (klavye kullanılınca kapanır) ----
+let touchPlay = false;
+const ASSIST = .85;    // 0 = asistan kapalı, 1 = tam; joystick'i itince asistan geri çekilir
+addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') touchPlay = true; }, true);
+addEventListener('keydown', () => { touchPlay = false; }, true);
 
 function reset(keepMap = true) {
   if (!keepMap) buildTrackAndScenery(mapIdx);
@@ -727,6 +732,7 @@ const DIFFS = [
   { name: 'ZOR',    spd: 1.02,  rub: 1.2 }
 ];
 const LAP_OPTS = [1, 2, 3, 5, 7];
+let ctlMode = 0;   // 0 = OTOMATİK (otomatik gaz + yol asistanı, dokunmatikte), 1 = MANUEL (her şey oyuncuda)
 let diffIdx = 1, menuSel = 0, resumeRace = false, showHelp = false, savedMap = 0;
 try {
   const sv = JSON.parse(localStorage.getItem('turboGpKart') || '{}');
@@ -734,9 +740,12 @@ try {
   if (LAP_OPTS.includes(sv.l)) LAPS = sv.l;
   if (sv.m >= 0 && sv.m < MAPS.length) savedMap = sv.m | 0;
   if (sv.s === 0) SFX.on = false;
+  if (sv.c === 1) ctlMode = 1;
 } catch (e) {}
+function applyCtlMode() { try { document.documentElement.classList.toggle('manual', ctlMode === 1); } catch (e) {} }
+applyCtlMode();
 function saveSettings() {
-  try { localStorage.setItem('turboGpKart', JSON.stringify({ d: diffIdx, l: LAPS, m: mapIdx, s: SFX.on ? 1 : 0 })); } catch (e) {}
+  try { localStorage.setItem('turboGpKart', JSON.stringify({ d: diffIdx, l: LAPS, m: mapIdx, s: SFX.on ? 1 : 0, c: ctlMode })); } catch (e) {}
 }
 // Zorluk yıldızları: glif yerine çizilen, her yerde görünen sarı yıldızlar
 function drawStar(cx, cy, r, on) {
@@ -767,6 +776,7 @@ function menuItems() {
   a.push({ id: 'map', label: 'PİST', val: MAPS[mapIdx].name, arrows: 1, stars: MAPS[mapIdx].ai.stars });
   a.push({ id: 'diff', label: 'BOT ZORLUĞU', val: DIFFS[diffIdx].name, arrows: 1 });
   a.push({ id: 'laps', label: 'TUR SAYISI', val: String(LAPS), arrows: 1 });
+  a.push({ id: 'ctl', label: 'KONTROL', val: ctlMode ? 'MANUEL' : 'OTOMATİK', arrows: 1 });
   a.push({ id: 'help', label: 'KONTROLLER', val: showHelp ? 'GİZLE' : 'GÖSTER' });
   return a;
 }
@@ -777,6 +787,9 @@ function openMenu() {
 function menuAdjust(dir) {
   const it = menuItems()[menuSel];
   if (!it) return;
+  if (it.id == 'ctl') {                      // kontrol modu: yarışı sıfırlamaz
+    ctlMode = ctlMode ? 0 : 1; applyCtlMode(); saveSettings(); return;
+  }
   if (it.id == 'map') { selectMap(mapIdx + dir); }
   else if (it.id == 'diff') { diffIdx = (diffIdx + dir + DIFFS.length) % DIFFS.length; reset(true); }
   else if (it.id == 'laps') { LAPS = LAP_OPTS[(LAP_OPTS.indexOf(LAPS) + dir + LAP_OPTS.length) % LAP_OPTS.length]; reset(true); }
@@ -872,10 +885,11 @@ addEventListener('keyup', e => k[e.code] = 0);
 (() => {
   const zone = document.getElementById('joyZone'), base = document.getElementById('joy'), knob = document.getElementById('joyKnob');
   if (!zone) return;
-  const DZ = .14,        // ölü bölge (taban yarıçapının oranı)
-        FULL = .94,      // tam direksiyon bu orandan itibaren
-        CURVE = 1.7,     // >1: ortada yumuşak, kenarda keskin
-        SMOOTH = 14;     // filtre hızı (büyük = daha tepkili, küçük = daha yumuşak)
+  const DZ = .05,        // ölü bölge (küçük: hafif kaydırma bile döndürür)
+        FULL = .80,        // tam direksiyon: parmak bu orana gelince (kısa mesafe, yorulmaz)
+        CURVE = 1.2,       // 1 = doğrusal; hafif yumuşak merkez
+        SMOOTH = 30,       // filtre hızı (büyük = anında tepki)
+        REACH = .75;       // parmak hareket mesafesi (taban yarıçapının oranı)
   let id = null, cx = 0, R = 60, tgt = 0, raf = 0, last = 0;
   tc.ax = 0;
   const tick = t => {
@@ -893,7 +907,12 @@ addEventListener('keyup', e => k[e.code] = 0);
     knob.style.setProperty('--kx', '0px'); kick();
   };
   const upd = e => {
-    const dx = Math.max(-R, Math.min(R, e.clientX - cx)), a = Math.abs(dx) / R;
+    let dx = e.clientX - cx;
+    if (dx > R) { cx += dx - R; dx = R; } else if (dx < -R) { cx += dx + R; dx = -R; }   // parmak sınırı aşarsa taban peşinden gelir
+    const zr = zone.getBoundingClientRect(), jr2 = base.offsetWidth / 2;
+    const lx = Math.max(jr2 + 6, Math.min(zr.width - jr2 - 6, cx - zr.left)); cx = zr.left + lx;   // taban alan dışına çıkmasın
+    base.style.left = lx + 'px'; dx = e.clientX - cx; dx = Math.max(-R, Math.min(R, dx));
+    const a = Math.abs(dx) / R;
     knob.style.setProperty('--kx', (dx / R * base.offsetWidth * .26).toFixed(1) + 'px');   // topuz tabanın içinde kalır
     const n = a < DZ ? 0 : Math.min(1, (a - DZ) / (FULL - DZ));
     tgt = Math.sign(dx) * Math.pow(n, CURVE);
@@ -902,7 +921,7 @@ addEventListener('keyup', e => k[e.code] = 0);
   zone.addEventListener('pointerdown', e => {
     if (id !== null || state == 'menu' || state == 'done') return;
     id = e.pointerId; try { zone.setPointerCapture(id); } catch (x) {}
-    const r = zone.getBoundingClientRect(), jr = base.offsetWidth / 2; R = jr * 1.05;
+    const r = zone.getBoundingClientRect(), jr = base.offsetWidth / 2; R = jr * REACH;
     const x = Math.max(jr + 6, Math.min(r.width - jr - 6, e.clientX - r.left)), y = Math.max(jr + 6, Math.min(r.height - 6, r.bottom - e.clientY));
     base.style.left = x + 'px'; base.style.bottom = Math.max(jr + 6, y) + 'px'; cx = r.left + x;
     zone.classList.add('on'); tc.ax = 0; upd(e);
@@ -967,6 +986,16 @@ function ctl(c) {
     st = (s.r ? 1 : 0) - (s.l ? 1 : 0);
     if (!st && tc.ax) st = tc.ax;              // joystick: kısmi direksiyon
     dr = s.dr ? 1 : 0;
+    if (touchPlay && ctlMode === 0) {
+      thr = s.dn ? -1 : 1;                      // otomatik gaz; FREN basılıysa frenle
+      if (!c.air && !c.dft && c.v > 20) {       // yol asistanı: joystick bırakılınca araç yolu takip eder
+        const la = 5 + Math.floor(c.v / 50), t = S[(c.i + la) % N];
+        let df = Math.atan2(t[1] - c.y, t[0] - c.x) - c.a;
+        df = Math.atan2(Math.sin(df), Math.cos(df));
+        const as = Math.max(-1, Math.min(1, df * 2)) * ASSIST, w = Math.max(0, Math.min(1, 1 - Math.abs(st) * 1.5));
+        st = Math.max(-1, Math.min(1, st + as * w));
+      }
+    }
   } else {
     const AI = MAPS[mapIdx].ai, la = 4 + Math.floor(c.v / 55) + AI.look, t = S[(c.i + la) % N], t2 = S[(c.i + la + 1) % N];
     const l = Math.hypot(t2[0] - t[0], t2[1] - t[1]) || 1;

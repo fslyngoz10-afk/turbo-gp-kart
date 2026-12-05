@@ -99,6 +99,10 @@ function itemHTML(it) {
     return `<span class="ic">☠</span><span class="lb">BOT ZORLUĞU</span><span class="vl"><button class="arr" data-dir="-1" tabindex="-1">◀</button><span style="color:${colr};min-width:5.4em;text-align:center">${it.val}</span><button class="arr" data-dir="1" tabindex="-1">▶</button></span>`;
   }
   if (it.id === 'laps') return `<span class="ic">↺</span><span class="lb">TUR SAYISI</span><span class="seg">${LAP_OPTS.map((n, j) => `<button data-set="${j}" tabindex="-1" class="${n === LAPS ? 'act' : ''}">${n}</button>`).join('')}</span>`;
+  if (it.id === 'ctl') {
+    const man = ctlMode === 1;
+    return `<span class="ic">✥</span><span class="lb">KONTROL</span><span class="vl"><button class="arr" data-dir="-1" tabindex="-1">◀</button><span style="color:${man ? '#ff9f2a' : '#5ee0ff'};min-width:5.4em;text-align:center">${it.val}</span><button class="arr" data-dir="1" tabindex="-1">▶</button></span>`;
+  }
   if (it.id === 'help') return `<span class="ic">?</span><span class="lb">KONTROLLER</span><span class="vl">${showHelp ? 'GİZLE ▲' : 'GÖSTER ▼'}</span>`;
   return it.label || '';
 }

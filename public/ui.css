@@ -519,3 +519,12 @@ html.touch #fx .glow.on{animation:none;opacity:.85}
 html.touch #fx .vig{background:radial-gradient(ellipse at center,transparent 62%,rgba(0,0,0,.4) 100%)}
 html.touch #stage{contain:layout paint style;transform:translateZ(0)}
 html.touch #hud{will-change:auto}
+
+
+/* ---------------- v24: KONTROL modu ----------------
+   OTOMATİK (varsayılan): dokunmatikte gaz otomatik → GAZ düğmesi gizli, DRİFT büyük.
+   MANUEL (html.manual): GAZ / FREN / DRİFT hepsi görünür, gaz tamamen oyuncuda. */
+@media (pointer:coarse){html:not(.manual) #pad .gas{display:none}}
+html.touch:not(.manual) #pad .gas{display:none}
+@media (pointer:coarse){html:not(.manual) #pad .drf{width:calc(var(--bs)*1.3);height:calc(var(--bs)*1.3);margin-bottom:calc(var(--bs)*.1)}}
+html.touch:not(.manual) #pad .drf{width:calc(var(--bs)*1.3);height:calc(var(--bs)*1.3);margin-bottom:calc(var(--bs)*.1)}
