@@ -417,14 +417,23 @@ kbd.k{font:inherit;display:inline-block;min-width:1.9em;padding:.3em .5em;text-a
 /* ---------------- DOKUNMATİK PAD (joystick + GAZ/FREN/DRİFT) ---------------- */
 #pad{display:none;position:fixed;left:0;right:0;bottom:0;z-index:60;pointer-events:none;user-select:none;-webkit-user-select:none;touch-action:none;
   padding:0 max(env(safe-area-inset-right),10px) max(env(safe-area-inset-bottom),8px) max(env(safe-area-inset-left),10px);
-  justify-content:space-between;align-items:flex-end;--jr:clamp(52px,calc(var(--vh,1dvh)*17),76px);--bs:clamp(58px,calc(var(--vh,1dvh)*19),88px)}
+  justify-content:space-between;align-items:flex-end;--jr:clamp(60px,calc(var(--vh,1dvh)*19),86px);--bs:clamp(58px,calc(var(--vh,1dvh)*19),88px)}
 #joyZone{position:relative;pointer-events:auto;touch-action:none;width:calc(var(--vw,1vw)*46);height:calc(var(--vh,1dvh)*58);max-height:300px}
 #joy{position:absolute;left:calc(var(--jr) + 14px);bottom:calc(var(--jr) + 6px);width:calc(var(--jr)*2);height:calc(var(--jr)*2);margin:0 0 calc(var(--jr)*-1) calc(var(--jr)*-1);
-  border-radius:50%;background:radial-gradient(circle,rgba(30,40,88,.35),rgba(10,14,28,.55));border:3px solid rgba(94,224,255,.55);box-shadow:0 0 0 3px #000,inset 0 0 0 3px rgba(0,0,0,.35);opacity:.75;transition:opacity .15s}
+  border-radius:50%;border:3px solid rgba(94,224,255,.55);opacity:.7;transition:opacity .15s;
+  background:radial-gradient(circle,rgba(8,12,30,.78) 0 34%,rgba(40,56,120,.38) 35% 37%,rgba(14,20,44,.55) 38% 100%);
+  box-shadow:0 0 0 3px #000,inset 0 0 0 3px rgba(0,0,0,.4),0 0 calc(var(--s,0)*20px) rgba(94,224,255,calc(var(--s,0)*.75))}
 #joyZone.on #joy{opacity:1;transition:none}
-#joy::before,#joy::after{content:"";position:absolute;top:50%;width:14%;height:3px;background:rgba(255,255,255,.35)}
-#joy::before{left:9%}#joy::after{right:9%}
-#joyKnob{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23% 0 0 -23%;border-radius:50%;background:linear-gradient(180deg,#5a6ad0,#2b3774);border:3px solid #000;box-shadow:inset 0 0 0 3px rgba(255,255,255,.25),0 4px 0 #000;transform:translate(var(--kx,0px),0)}
+/* yön okları: direksiyon yönünde yanar */
+#joy .ja{position:absolute;top:50%;width:15%;height:20%;margin-top:-10%;background:var(--y);
+  clip-path:polygon(0 50%,100% 0,100% 100%);opacity:calc(.22 + var(--al,0)*.78)}
+#joy .ja.l{left:8%}
+#joy .ja.r{right:8%;clip-path:polygon(100% 50%,0 0,0 100%);opacity:calc(.22 + var(--ar,0)*.78)}
+#joyKnob{position:absolute;left:50%;top:50%;width:44%;height:44%;margin:-22% 0 0 -22%;border-radius:50%;border:3px solid #000;
+  background:radial-gradient(circle at 50% 32%,#8c9bff 0,#5a6ad0 38%,#2b3774 100%);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.28),inset 0 -6px 0 rgba(0,0,0,.25),0 4px 0 #000;
+  transform:translate(var(--kx,0px),0) scale(calc(1 + var(--s,0)*.08))}
+#joyKnob::after{content:"";position:absolute;left:50%;top:50%;width:34%;height:34%;margin:-17% 0 0 -17%;border-radius:50%;background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
 #btnZone{display:flex;align-items:flex-end;gap:calc(var(--bs)*.16);pointer-events:none;padding-bottom:6px}
 #pad button{pointer-events:auto;touch-action:none;font-family:var(--px);color:#fff;border:3px solid #000;border-radius:50%;opacity:.82;
   background:linear-gradient(180deg,#34408a,#1e2858);box-shadow:inset 0 0 0 3px var(--line),0 5px 0 #000;transition:transform .05s;-webkit-tap-highlight-color:transparent}
@@ -486,7 +495,7 @@ html.touch #hint{display:none}
 }
 @media (pointer:coarse) and (orientation:portrait){
   #stage{width:100%}
-  #pad{--jr:clamp(44px,calc(var(--vw,1vw)*13),64px);--bs:clamp(54px,calc(var(--vw,1vw)*16),76px)}
+  #pad{--jr:clamp(52px,calc(var(--vw,1vw)*15),72px);--bs:clamp(54px,calc(var(--vw,1vw)*16),76px)}
 }
 /* aynısı: tarayıcı pointer:coarse bildirmese bile dokunuşu algılanan cihazlar (html.touch) */
 @media (orientation:landscape){
@@ -497,7 +506,7 @@ html.touch #hint{display:none}
 }
 @media (orientation:portrait){
   html.touch #stage{width:100%}
-  html.touch #pad{--jr:clamp(44px,calc(var(--vw,1vw)*13),64px);--bs:clamp(54px,calc(var(--vw,1vw)*16),76px)}
+  html.touch #pad{--jr:clamp(52px,calc(var(--vw,1vw)*15),72px);--bs:clamp(54px,calc(var(--vw,1vw)*16),76px)}
 }
 
 

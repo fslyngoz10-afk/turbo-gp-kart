@@ -868,23 +868,44 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => k[e.code] = 0);
 
 // ---- joystick (sol yarı: parmağı nereye koyarsan taban oraya gelir) ----
+// v21: geniş hareket alanı, büyük ölü bölge, yumuşak (üstel) eğri ve düşük geçiren filtre → hassasiyet düşük, kontrol hassas
 (() => {
   const zone = document.getElementById('joyZone'), base = document.getElementById('joy'), knob = document.getElementById('joyKnob');
   if (!zone) return;
-  let id = null, cx = 0, R = 50;
-  const reset = () => { id = null; tc.ax = 0; zone.classList.remove('on'); base.style.left = base.style.bottom = ''; knob.style.setProperty('--kx', '0px'); };
+  const DZ = .14,        // ölü bölge (taban yarıçapının oranı)
+        FULL = .94,      // tam direksiyon bu orandan itibaren
+        CURVE = 1.7,     // >1: ortada yumuşak, kenarda keskin
+        SMOOTH = 14;     // filtre hızı (büyük = daha tepkili, küçük = daha yumuşak)
+  let id = null, cx = 0, R = 60, tgt = 0, raf = 0, last = 0;
+  tc.ax = 0;
+  const tick = t => {
+    const dt = Math.min(.05, (t - last) / 1000 || .016); last = t;
+    tc.ax += (tgt - tc.ax) * Math.min(1, SMOOTH * dt);
+    if (Math.abs(tgt - tc.ax) < .004) tc.ax = tgt;
+    base.style.setProperty('--s', Math.abs(tc.ax).toFixed(3));
+    base.style.setProperty('--al', tc.ax < 0 ? (-tc.ax).toFixed(3) : 0);
+    base.style.setProperty('--ar', tc.ax > 0 ? tc.ax.toFixed(3) : 0);
+    raf = (id !== null || tc.ax !== 0) ? requestAnimationFrame(tick) : 0;
+  };
+  const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  const reset = () => {
+    id = null; tgt = 0; zone.classList.remove('on'); base.style.left = base.style.bottom = '';
+    knob.style.setProperty('--kx', '0px'); kick();
+  };
   const upd = e => {
-    const dx = Math.max(-R, Math.min(R, e.clientX - cx)), v = dx / R, a = Math.abs(v), DZ = .12;
-    knob.style.setProperty('--kx', dx * .85 + 'px');
-    tc.ax = a < DZ ? 0 : Math.sign(v) * Math.min(1, (a - DZ) / (1 - DZ) * 1.15);
+    const dx = Math.max(-R, Math.min(R, e.clientX - cx)), a = Math.abs(dx) / R;
+    knob.style.setProperty('--kx', (dx / R * base.offsetWidth * .26).toFixed(1) + 'px');   // topuz tabanın içinde kalır
+    const n = a < DZ ? 0 : Math.min(1, (a - DZ) / (FULL - DZ));
+    tgt = Math.sign(dx) * Math.pow(n, CURVE);
+    kick();
   };
   zone.addEventListener('pointerdown', e => {
     if (id !== null || state == 'menu' || state == 'done') return;
     id = e.pointerId; try { zone.setPointerCapture(id); } catch (x) {}
-    const r = zone.getBoundingClientRect(), jr = base.offsetWidth / 2; R = jr * .85;
+    const r = zone.getBoundingClientRect(), jr = base.offsetWidth / 2; R = jr * 1.05;
     const x = Math.max(jr + 6, Math.min(r.width - jr - 6, e.clientX - r.left)), y = Math.max(jr + 6, Math.min(r.height - 6, r.bottom - e.clientY));
     base.style.left = x + 'px'; base.style.bottom = Math.max(jr + 6, y) + 'px'; cx = r.left + x;
-    zone.classList.add('on'); upd(e);
+    zone.classList.add('on'); tc.ax = 0; upd(e);
     if (state == 'ready') begin();
     e.preventDefault();
   });
