@@ -8,6 +8,7 @@
    ============================================================ */
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { WebSocketServer } = require('ws');
+const Friends = require('./friends-server');
 
 const PORT = +process.env.PORT || 3000;
 const DATA_FILE = process.env.DATA_FILE || path.join(__dirname, 'data', 'leaderboard.json');
@@ -15,7 +16,7 @@ const SECRET = process.env.SECRET || crypto.randomBytes(32).toString('hex');   /
 const PUBLIC = path.join(__dirname, 'public');
 
 // Pist kimliği -> kabaca çevrim uzunluğu (kontrol noktaları poligonu). Olası en düşük tur süresini hesaplamak için.
-const MAPS = { sahil: 3425, orman: 3799, sokak: 3631, kanyon: 3690, dag: 4294, liman: 4269, volkan: 4147 };
+const MAPS = { sahil: 3425, orman: 3799, sokak: 3631, kanyon: 3690, dag: 4294, liman: 4269, volkan: 4147, maraton: 8209, colultra: 9144, metropol: 8161, buzul: 8726 };
 const MAP_IDS = Object.keys(MAPS);
 const LAP_OPTS = [1, 2, 3, 5, 7];
 const MAX_SPEED = 330;                                   // turbo dahil üst sınır (px/sn) — cömert tutuldu
@@ -166,6 +167,20 @@ const server = http.createServer((req, res) => {
 });
 
 /* ---------------- WebSocket: odalar ---------------- */
+// Arkadaş sistemi: davet kabul edilince iki arkadaş özel bir odaya alınır (eşleşmeye kapalı), kısa süre sonra otomatik başlar
+const fr = Friends({
+  file: path.join(path.dirname(DATA_FILE), 'friends.json'),
+  onInviteAccept: (a, b, o) => {
+    if (!a.ws.pid || !b.ws.pid) return;
+    if (a.ws.room) leave(a.ws);
+    if (b.ws.room) leave(b.ws);
+    const map = MAPS[o.map] ? o.map : 'sahil', laps = LAP_OPTS.includes(+o.laps) ? +o.laps : 3;
+    const r = makeRoom(true, map, laps); r.friend = true;
+    addPlayer(r, a.ws); addPlayer(r, b.ws);
+    r.autoAt = now() + 4000; r.autoTimer = setTimeout(() => startRace(r), 4000);
+    pushRoom(r);
+  }
+});
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 2048 });
 const rooms = new Map();
 const connsByIp = new Map();
@@ -267,6 +282,7 @@ wss.on('connection', (ws, req) => {
     if (++ws.msgs > 40) return;
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
     if (!m || typeof m.t !== 'string') return;
+    if (fr.handle(ws, m)) return;       // arkadaş mesajları (f_*); 'hello' burada işlenmez, aşağıdan devam eder
 
     if (m.t === 'hello') {
       const pid = cleanPid(m.pid); if (!pid) return;
@@ -284,7 +300,7 @@ wss.on('connection', (ws, req) => {
       // Tek giriş yolu: menüden "ONLINE YARIŞ". Oda kodu / link / özel oda YOK.
       if (ws.room) leave(ws);
       const map = MAPS[m.map] ? m.map : 'sahil', laps = LAP_OPTS.includes(+m.laps) ? +m.laps : 3;
-      const open = x => x.pub && x.state === 'lobby' && x.players.size < MAX_PLAYERS;
+      const open = x => x.pub && !x.friend && x.state === 'lobby' && x.players.size < MAX_PLAYERS;
       let r = null;
       for (const x of rooms.values()) if (open(x) && x.map === map && x.laps === laps) { r = x; break; }   // önce aynı pist + tur
       if (!r) for (const x of rooms.values()) if (open(x)) { r = x; break; }                              // yoksa açık herhangi bir oda (az oyuncuda bekletmesin)
@@ -321,6 +337,7 @@ wss.on('connection', (ws, req) => {
 
   ws.on('close', () => {
     connsByIp.set(ip, Math.max(0, (connsByIp.get(ip) || 1) - 1));
+    fr.onClose(ws);
     leave(ws);
   });
   ws.on('error', () => {});
