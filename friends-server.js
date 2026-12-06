@@ -11,7 +11,7 @@
        });
        ws.on('close', () => { fr.onClose(ws); ...mevcut kodun... });
      });
-   onInviteAccept: davet kabul edilince çağrılır; a/b = { ws, pid, name }, opt = { map, laps }.
+   onInviteAccept: davet kabul edilince çağrılır; a/b = { ws, pid, name }, opt = { game:'kart', map, laps } veya { game:'rl', mode:1|2 }.
    Burada kendi oda kodunla ikisini aynı odaya koyup mevcut 'room' mesajını yollamalısın. */
 'use strict';
 const fs = require('fs'), crypto = require('crypto');
@@ -59,6 +59,11 @@ module.exports = function Friends(opt = {}) {
       push(m.pid); notifyFriends(m.pid);
       return false;
     }
+    if (m.t === 'name') {                               // oyun içinde isim değişti -> arkadaş listelerine yansıt
+      const p = ws.fpid, n = clean(m.name);
+      if (p && live.get(p) === ws && n && db.users[p] && db.users[p].name !== n) { db.users[p].name = n; save(); push(p); notifyFriends(p); }
+      return false;
+    }
     if (m.t.slice(0, 2) !== 'f_') return false;
     const me = ws.fpid; if (!me || live.get(me) !== ws) { send(ws, { t: 'f_err', msg: 'Önce bağlanman gerekiyor' }); return true; }
     const now = Date.now(); if (now - (ws.fLast || 0) < RATE_MS && m.t !== 'f_get' && m.t !== 'f_cups') { send(ws, { t: 'f_err', msg: 'Çok hızlısın, biraz bekle' }); return true; } ws.fLast = now;
@@ -91,16 +96,18 @@ module.exports = function Friends(opt = {}) {
       case 'f_invite': {
         const o = other(); if (!o || !(db.friends[me] || []).includes(o.pid)) return send(ws, { t: 'f_err', msg: 'Önce arkadaş olmalısınız' }), true;
         const w = live.get(o.pid); if (!w) return send(ws, { t: 'f_err', msg: o.u.name + ' çevrimdışı' }), true;
-        const inv = { map: String(m.map || '').slice(0, 20), laps: [1, 2, 3, 5, 7].includes(m.laps) ? m.laps : 3 };
+        const game = m.game === 'rl' ? 'rl' : 'kart';                                       // kart yarışı | araba futbolu
+        const inv = game === 'rl' ? { game, mode: +m.mode === 1 ? 1 : 2 }
+          : { game, map: String(m.map || '').slice(0, 20), laps: [1, 2, 3, 5, 7].includes(m.laps) ? m.laps : 3 };
         w.fInv = Object.assign({ from: me, at: now }, inv); ws.fInvSent = o.pid;
-        send(w, { t: 'f_invite', from: view(me), map: inv.map, laps: inv.laps });
+        send(w, Object.assign({ t: 'f_invite', from: view(me) }, inv));
         send(ws, { t: 'f_ok', msg: 'Davet gönderildi: ' + o.u.name }); break;
       }
       case 'f_inv_accept': {
         const inv = ws.fInv; ws.fInv = null;
         if (!inv || now - inv.at > 60000) return send(ws, { t: 'f_err', msg: 'Davetin süresi dolmuş' }), true;
         const w = live.get(inv.from); if (!w) return send(ws, { t: 'f_err', msg: 'Davet eden oyuncu ayrıldı' }), true;
-        if (opt.onInviteAccept) opt.onInviteAccept({ ws: w, pid: inv.from, name: db.users[inv.from].name }, { ws, pid: me, name: db.users[me].name }, { map: inv.map, laps: inv.laps });
+        if (opt.onInviteAccept) opt.onInviteAccept({ ws: w, pid: inv.from, name: db.users[inv.from].name, code: db.users[inv.from].code }, { ws, pid: me, name: db.users[me].name, code: db.users[me].code }, inv);
         else send(ws, { t: 'f_err', msg: 'Sunucuda davet odası bağlanmamış (onInviteAccept)' });
         break;
       }

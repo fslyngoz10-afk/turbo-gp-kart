@@ -1,9 +1,9 @@
 {
   "name": "turbo-gp-kart-online",
-  "version": "20.0.0",
+  "version": "25.0.0",
   "description": "Turbo GP Kart Pixel - online liderlik tablosu ve çok oyunculu yarış sunucusu",
   "main": "server.js",
-  "scripts": { "start": "node server.js", "test": "node tests/matchmaking.test.js" },
+  "scripts": { "start": "node server.js", "test": "node tests/matchmaking.test.js && node tests/friends.test.js && node tests/friends-rocket.test.js" },
   "engines": { "node": ">=18" },
   "dependencies": { "ws": "^8.18.0" }
 }
