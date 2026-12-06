@@ -172,6 +172,7 @@ function onFriendMsg(m) {
   else if (m.t === 'f_err') { fr.err = m.msg; fr.note = ''; if (view === 'friends') render(); else toast(m.msg); }
   else if (m.t === 'f_ok') { fr.note = m.msg; fr.err = ''; if (view === 'friends') render(); else toast(m.msg); }
   else if (m.t === 'f_invite') {
+    if (m.game === 'rl') { toast(m.from.name + " seni ARABA FUTBOLU'na çağırıyor (futbol menüsünden kabul edebilirsin)"); return; }
     if (O.active) { toast(m.from.name + ' seni yarışa çağırıyor (yarış bitince arkadaş listesinden)'); return; }
     fr.inv = m; openOv('finv');
   }

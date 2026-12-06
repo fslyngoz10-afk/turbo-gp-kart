@@ -560,3 +560,10 @@ html:not(.stick) #joyZone{display:none}
 #steerZone .sb.dn{transform:none;background:none;box-shadow:none}
 #steerZone .sb.dn i{opacity:1;transform:translateY(4px);background:linear-gradient(180deg,#46549f,#2b3774);box-shadow:inset 0 0 0 3px var(--y),0 1px 0 #000}
 #steerZone .sb.dn i::after{background:var(--y)}
+
+/* ARABA FUTBOLU: öne çıkan giriş */
+.mi.feat{background:linear-gradient(180deg,#1f4fc4,#0f2a78 55%,#0b1f5c);border-color:#000;color:#fff;box-shadow:inset 0 0 0 .18em #ff9a1f,.35em .35em 0 rgba(0,0,0,.5)}
+.mi.feat .ic{color:#ffe040;font-size:1.3em;animation:ballhop 1s ease-in-out infinite}
+.mi.feat .vl{color:#ffb23d!important;text-shadow:0 0 .8em rgba(255,154,31,.7)}
+.mi.feat.sel{background:linear-gradient(180deg,#2f6bff,#1840a8);box-shadow:inset 0 0 0 .22em #ffe040,.45em .45em 0 rgba(0,0,0,.55),0 0 2em rgba(255,154,31,.55)}
+@keyframes ballhop{0%,100%{transform:translateY(0)}50%{transform:translateY(-.25em)}}

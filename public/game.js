@@ -852,6 +852,7 @@ function menuItems() {
   if (resumeRace) a.push({ id: 'resume', label: 'DEVAM ET' });
   a.push({ id: 'start', label: resumeRace ? 'YENİDEN BAŞLAT' : 'YARIŞA BAŞLA' });
   a.push({ id: 'online', label: 'ONLINE YARIŞ' });
+  a.push({ id: 'rocket', label: 'ARABA FUTBOLU' });
   a.push({ id: 'lb', label: 'LİDERLİK TABLOSU' });
   a.push({ id: 'friends', label: 'ARKADAŞLAR', val: window.ONLINE && ONLINE.friendBadge && ONLINE.friendBadge() ? ONLINE.friendBadge() + ' İSTEK' : 'EKLE · DAVET' });
   a.push({ id: 'cups', label: 'KUPALARIM', val: (window.ONLINE && ONLINE.cupTotal ? ONLINE.cupTotal() : 0) + ' PUAN' });
@@ -891,6 +892,7 @@ function menuActivate() {
   else if (it.id == 'start') { resumeRace = false; reset(true); begin(); }
   else if (it.id == 'help') { showHelp = !showHelp; }
   else if (it.id == 'online') { ONLINE.openLobby(); }
+  else if (it.id == 'rocket') { location.href = 'rocket.html'; }
   else if (it.id == 'lb') { ONLINE.openLeaderboard(); }
   else if (it.id == 'cups') { ONLINE.openCups(); }
   else if (it.id == 'friends') { ONLINE.openFriends(); }

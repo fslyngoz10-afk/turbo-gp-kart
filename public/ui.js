@@ -95,6 +95,7 @@ function itemHTML(it) {
   if (it.id === 'resume') return '<span class="ic">▶</span><span class="lb">DEVAM ET</span><span class="go"><i>›</i><i>›</i><i>›</i></span>';
   if (it.id === 'start') return `<span class="ic">${resumeRace ? '↻' : '▶'}</span><span class="lb">${it.label}</span><span class="go"><i>›</i><i>›</i><i>›</i></span>`;
   if (it.id === 'online') return '<span class="ic">☍</span><span class="lb">ONLINE YARIŞ</span><span class="vl" style="color:var(--c)">RAKİP BUL</span>';
+  if (it.id === 'rocket') return '<span class="ic">⚽</span><span class="lb">ARABA FUTBOLU</span><span class="vl" style="color:#ffb23d">YENİ · ONLINE</span>';
   if (it.id === 'lb') return '<span class="ic">♛</span><span class="lb">LİDERLİK TABLOSU</span><span class="vl" style="color:var(--y)">EN HIZLILAR</span>';
   if (it.id === 'friends') return `<span class="ic">☻</span><span class="lb">ARKADAŞLAR</span><span class="vl" style="color:${/İSTEK/.test(it.val) ? '#4ade80' : 'var(--c)'}">${it.val}</span>`;
   if (it.id === 'cups') return `<span class="ic">★</span><span class="lb">KUPALARIM</span><span class="vl" style="color:var(--y)">${it.val}</span>`;
@@ -129,6 +130,7 @@ function renderMenu() {
     setHTML(r, itemHTML(it));
     setCls(r, 'sel', i === menuSel);
     setCls(r, 'primary', it.id === 'resume' || (it.id === 'start' && !resumeRace));
+    setCls(r, 'feat', it.id === 'rocket');
   });
   setCls($('#mhelp'), 'on', showHelp);
   renderTrackCard();
