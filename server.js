@@ -9,6 +9,7 @@
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 const Friends = require('./friends-server');
+const RL = require('./rl-server')();           // araba futbolu (Sideswipe tarzı)
 
 const PORT = +process.env.PORT || 3000;
 const DATA_FILE = process.env.DATA_FILE || path.join(__dirname, 'data', 'leaderboard.json');
@@ -174,6 +175,11 @@ const fr = Friends({
     if (!a.ws.pid || !b.ws.pid) return;
     if (a.ws.room) leave(a.ws);
     if (b.ws.room) leave(b.ws);
+    if (o.game === 'rl') {                                   // araba futbolu daveti
+      RL.friendMatch(a.ws, b.ws, o.mode, { a: { code: a.code, name: a.name }, b: { code: b.code, name: b.name } });
+      return;
+    }
+    RL.onClose(a.ws); RL.onClose(b.ws);                      // futbol aramasındaysa bırak
     const map = MAPS[o.map] ? o.map : 'sahil', laps = LAP_OPTS.includes(+o.laps) ? +o.laps : 3;
     const r = makeRoom(true, map, laps); r.friend = true;
     addPlayer(r, a.ws); addPlayer(r, b.ws);
@@ -291,12 +297,16 @@ wss.on('connection', (ws, req) => {
     }
     if (!ws.pid) return;
 
+    if (m.t === 'rl_find' && ws.room) leave(ws);          // yarış odasındaysa önce çık
+    if (RL.handle(ws, m)) return;                         // araba futbolu mesajları (rl_*)
+
     if (m.t === 'name') {
       ws.name = cleanName(m.name);
       const p = ws.room && ws.room.players.get(ws); if (p) { p.name = ws.name; pushRoom(ws.room); }
       return;
     }
     if (m.t === 'quick') {
+      if (ws.rl) return;
       // Tek giriş yolu: menüden "ONLINE YARIŞ". Oda kodu / link / özel oda YOK.
       if (ws.room) leave(ws);
       const map = MAPS[m.map] ? m.map : 'sahil', laps = LAP_OPTS.includes(+m.laps) ? +m.laps : 3;
@@ -338,6 +348,7 @@ wss.on('connection', (ws, req) => {
   ws.on('close', () => {
     connsByIp.set(ip, Math.max(0, (connsByIp.get(ip) || 1) - 1));
     fr.onClose(ws);
+    RL.onClose(ws);
     leave(ws);
   });
   ws.on('error', () => {});
