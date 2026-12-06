@@ -44,8 +44,11 @@ function kartSVG(body, dk, helm) {
   return `<svg class="kart" viewBox="0 0 23 15">${r}${wheel(5.5)}${wheel(17.5)}</svg>`;
 }
 const carDef = i => CARS[i] || CARS[0];
-const kartOf = c => kartSVG(c.body, c.dk, c.helm);
-const kartIdx = i => { const d = carDef(i); return kartSVG(d[0], d[1], d[2]); };
+// vm = 0 → animasyonlu klasik kart (SVG); diğer araçlar voxel modelden yandan çizilir
+const vehHTML = (vm, body, dk, helm, ck) => (vm | 0) === 0 ? kartSVG(body, dk, helm)
+  : `<img class="kart" alt="" draggable="false" src="${vside(vm | 0, body, dk, helm, ck)}">`;
+const kartOf = c => vehHTML(c.vm, c.body, c.dk, c.helm, c.ck != null ? c.ck : c.idx);
+const kartIdx = (i, vm) => { const d = carDef(i); return vehHTML(vm | 0, d[0], d[1], d[2], i); };
 const nameOf = c => c.p ? 'SEN' : (c.nick || 'RAKİP ' + (c.idx < 2 ? c.idx + 1 : c.idx));
 const rank = () => [...cars].sort((a, b) => (b.fin ? 1e9 - b.ft : b.tot) - (a.fin ? 1e9 - a.ft : a.tot));
 const starsHTML = (n, max = 5) => `<span class="stars">${Array.from({ length: max }, (_, i) => `<i class="star${i < n ? ' on' : ''}" style="--k:${i}"></i>`).join('')}</span>`;
@@ -82,7 +85,7 @@ const menuEl = $('#menu'), mlist = $('#mlist');
     const e = document.createElement('div');
     e.className = 'pk';
     e.style.cssText = `--d:${d[i % d.length]}s;--dl:${-i * 1.9}s;bottom:${.5 + (i % 2) * 1.35}em;z-index:${i % 2 ? 1 : 2}`;
-    e.innerHTML = `<i></i><i></i><i></i><div class="kb">${kartIdx(i)}</div>`;
+    e.innerHTML = `<i></i><i></i><i></i><div class="kb">${kartIdx(i, (i + 1) % VEH.length)}</div>`;
     p.appendChild(e);
   });
 })();
@@ -93,6 +96,7 @@ function itemHTML(it) {
   if (it.id === 'start') return `<span class="ic">${resumeRace ? '↻' : '▶'}</span><span class="lb">${it.label}</span><span class="go"><i>›</i><i>›</i><i>›</i></span>`;
   if (it.id === 'online') return '<span class="ic">☍</span><span class="lb">ONLINE YARIŞ</span><span class="vl" style="color:var(--c)">RAKİP BUL</span>';
   if (it.id === 'lb') return '<span class="ic">♛</span><span class="lb">LİDERLİK TABLOSU</span><span class="vl" style="color:var(--y)">EN HIZLILAR</span>';
+  if (it.id === 'veh') return `<span class="ic">◈</span><span class="lb">ARAÇ</span><span class="vl"><span class="vpv">${kartOf(cars[2])}</span><button class="arr" data-dir="-1" tabindex="-1">◀</button><span style="color:#ffe040;min-width:5.4em;text-align:center">${it.val}</span><button class="arr" data-dir="1" tabindex="-1">▶</button></span>`;
   if (it.id === 'map') return `<span class="ic">⚑</span><span class="lb">PİST</span><span class="vl"><button class="arr" data-dir="-1" tabindex="-1">◀</button><span>${it.val}</span><button class="arr" data-dir="1" tabindex="-1">▶</button></span>`;
   if (it.id === 'diff') {
     const colr = ['#3ddc6a', '#ffe040', '#ff5a4f'][diffIdx] || '#fff';

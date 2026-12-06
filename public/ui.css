@@ -542,3 +542,7 @@ html.touch:not(.manual) #pad .drf{width:calc(var(--bs)*1.3);height:calc(var(--bs
 #steerZone .sb.dn i{background:var(--y)}
 html.stick #steerZone{display:none}
 html:not(.stick) #joyZone{display:none}
+
+/* araç seçimi önizlemesi */
+.vpv{display:block;width:3.8em;flex:none;margin-right:.3em}
+.vpv .kart{width:100%}

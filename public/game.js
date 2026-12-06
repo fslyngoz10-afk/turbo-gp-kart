@@ -697,7 +697,7 @@ function reset(keepMap = true) {
     const x = LP[0] + tx * o + nx * (col ? -17 : 17);
     const y = LP[1] + ty * o + ny * (col ? -17 : 17);
     const c = {
-      body: d[0], dk: d[1], helm: d[2], name: d0[3], ck: gs,
+      body: d[0], dk: d[1], helm: d[2], name: d0[3], ck: gs, vm: vehOf(i),
       p: i == 2, x, y, a: LA, v: 0, i: 0, d: 0, z: 0, vz: 0, air: false, gz: 0, jumpT: 0, jumpD: 0, ramp: null, jx: 0, jy: 0,
       lap: 0, ls: 0, bl: 0, fin: 0, ft: 0,
       gear: 0, rpm: .2, shiftT: 0, shiftDir: 0, lat: 0, sm: 0, dft: 0, dd: 0, dc: 0, bt: 0, bpw: 0, drLock: 0,
@@ -734,6 +734,7 @@ const DIFFS = [
 const LAP_OPTS = [1, 2, 3, 5, 7];
 let steerMode = 0;  // 0 = SOL/SAĞ DÜĞME, 1 = JOYSTICK
 let ctlMode = 0;   // 0 = OTOMATİK (otomatik gaz + yol asistanı, dokunmatikte), 1 = MANUEL (her şey oyuncuda)
+let vehIdx = 0;   // oyuncunun seçtiği araç modeli (vehicles.js)
 let diffIdx = 1, menuSel = 0, resumeRace = false, showHelp = false, savedMap = 0;
 try {
   const sv = JSON.parse(localStorage.getItem('turboGpKart') || '{}');
@@ -743,11 +744,19 @@ try {
   if (sv.s === 0) SFX.on = false;
   if (sv.c === 1) ctlMode = 1;
   if (sv.k === 1) steerMode = 1;
+  if (sv.v >= 0 && sv.v < VEH.length) vehIdx = sv.v | 0;
 } catch (e) {}
 function applyCtlMode() { try { const r = document.documentElement.classList; r.toggle('manual', ctlMode === 1); r.toggle('stick', steerMode === 1); tc.ax = 0; } catch (e) {} }
 applyCtlMode();
+// Araç dağılımı: oyuncu seçtiğini sürer (cars[2]); botlar diğer modellerden sırayla alır
+function vehOf(i) {
+  if (i === 2) return vehIdx;
+  const k = [0, 1, 3, 4, 5].indexOf(i);
+  return (vehIdx + 1 + Math.max(0, k)) % VEH.length;
+}
+function applyVeh() { cars.forEach((c, i) => { c.vm = vehOf(i); }); }
 function saveSettings() {
-  try { localStorage.setItem('turboGpKart', JSON.stringify({ d: diffIdx, l: LAPS, m: mapIdx, s: SFX.on ? 1 : 0, c: ctlMode, k: steerMode })); } catch (e) {}
+  try { localStorage.setItem('turboGpKart', JSON.stringify({ d: diffIdx, l: LAPS, m: mapIdx, s: SFX.on ? 1 : 0, c: ctlMode, k: steerMode, v: vehIdx })); } catch (e) {}
 }
 // Zorluk yıldızları: glif yerine çizilen, her yerde görünen sarı yıldızlar
 function drawStar(cx, cy, r, on) {
@@ -775,6 +784,7 @@ function menuItems() {
   a.push({ id: 'start', label: resumeRace ? 'YENİDEN BAŞLAT' : 'YARIŞA BAŞLA' });
   a.push({ id: 'online', label: 'ONLINE YARIŞ' });
   a.push({ id: 'lb', label: 'LİDERLİK TABLOSU' });
+  a.push({ id: 'veh', label: 'ARAÇ', val: VEH[vehIdx].name, arrows: 1 });
   a.push({ id: 'map', label: 'PİST', val: MAPS[mapIdx].name, arrows: 1, stars: MAPS[mapIdx].ai.stars });
   a.push({ id: 'diff', label: 'BOT ZORLUĞU', val: DIFFS[diffIdx].name, arrows: 1 });
   a.push({ id: 'laps', label: 'TUR SAYISI', val: String(LAPS), arrows: 1 });
@@ -790,6 +800,7 @@ function openMenu() {
 function menuAdjust(dir) {
   const it = menuItems()[menuSel];
   if (!it) return;
+  if (it.id == 'veh') { vehIdx = (vehIdx + dir + VEH.length) % VEH.length; applyVeh(); saveSettings(); return; }   // yarışı sıfırlamaz
   if (it.id == 'steer') { steerMode = steerMode ? 0 : 1; applyCtlMode(); saveSettings(); return; }
   if (it.id == 'ctl') {                      // kontrol modu: yarışı sıfırlamaz
     ctlMode = ctlMode ? 0 : 1; applyCtlMode(); saveSettings(); return;
@@ -918,20 +929,23 @@ addEventListener('keyup', e => k[e.code] = 0);
 })();
 
 // ---- joystick (sol yarı: parmağı nereye koyarsan taban oraya gelir) ----
-// v21: geniş hareket alanı, büyük ölü bölge, yumuşak (üstel) eğri ve düşük geçiren filtre → hassasiyet düşük, kontrol hassas
+// v26: yarış oyunlarındaki gibi — geniş hareket alanı, ölü bölge, üstel (expo) eğri, hıza duyarlı direksiyon,
+// yumuşak filtre ve ağır merkezleme. Küçük hareket = hafif direksiyon, tam direksiyon için parmak sonuna kadar gitmeli.
 (() => {
   const zone = document.getElementById('joyZone'), base = document.getElementById('joy'), knob = document.getElementById('joyKnob');
   if (!zone) return;
-  const DZ = .05,        // ölü bölge (küçük: hafif kaydırma bile döndürür)
-        FULL = .80,        // tam direksiyon: parmak bu orana gelince (kısa mesafe, yorulmaz)
-        CURVE = 1.2,       // 1 = doğrusal; hafif yumuşak merkez
-        SMOOTH = 30,       // filtre hızı (büyük = anında tepki)
-        REACH = .75;       // parmak hareket mesafesi (taban yarıçapının oranı)
+  const DZ = .12,        // ölü bölge: titreyen parmak direksiyonu oynatmasın
+        FULL = .95,      // tam direksiyon: parmak neredeyse sona gelince (hassas ince ayar aralığı geniş)
+        CURVE = 2.0,     // üstel eğri: ortada çok yumuşak, uçta sert (2 = karesel)
+        SMOOTH_IN = 9,   // direksiyon açılırken filtre hızı (küçük = daha yumuşak)
+        SMOOTH_OUT = 14, // merkeze dönerken filtre hızı
+        REACH = 1.0;     // parmak hareket mesafesi (taban yarıçapının oranı)
   let id = null, cx = 0, R = 60, tgt = 0, raf = 0, last = 0;
   tc.ax = 0;
   const tick = t => {
     const dt = Math.min(.05, (t - last) / 1000 || .016); last = t;
-    tc.ax += (tgt - tc.ax) * Math.min(1, SMOOTH * dt);
+    const sm = (Math.abs(tgt) < Math.abs(tc.ax) || tgt * tc.ax < 0) ? SMOOTH_OUT : SMOOTH_IN;   // açılırken yumuşak, merkeze dönerken biraz hızlı
+    tc.ax += (tgt - tc.ax) * Math.min(1, sm * dt);
     if (Math.abs(tgt - tc.ax) < .004) tc.ax = tgt;
     base.style.setProperty('--s', Math.abs(tc.ax).toFixed(3));
     base.style.setProperty('--al', tc.ax < 0 ? (-tc.ax).toFixed(3) : 0);
@@ -1021,7 +1035,10 @@ function ctl(c) {
     const s = inp();
     thr = (s.up ? 1 : 0) - (s.dn ? 1 : 0);
     st = (s.r ? 1 : 0) - (s.l ? 1 : 0);
-    if (!st && tc.ax) st = tc.ax;              // joystick: kısmi direksiyon
+    if (!st && tc.ax) {                        // joystick: kısmi direksiyon, hız arttıkça yetki azalır (ince kontrol)
+      const spd = Math.abs(c.v), f = Math.max(0, Math.min(1, (spd - JOY_LO) / (JOY_HI - JOY_LO)));
+      st = tc.ax * (1 - f * (1 - JOY_MIN));
+    }
     dr = s.dr ? 1 : 0;
     if (touchPlay && ctlMode === 0) {
       thr = s.dn ? -1 : 1;                      // otomatik gaz; FREN basılıysa frenle
@@ -1061,6 +1078,7 @@ function ctl(c) {
   return [thr, st, dr];
 }
 
+const JOY_LO = 60, JOY_HI = 200, JOY_MIN = .55;   // joystick hıza duyarlı direksiyon (yukarıdaki SPD_* ile aynı)
 const BOT_TOP = 238;   // botların rubber-band dahil ulaşabileceği mutlak hız tavanı (oyuncu: 205)
 
 function rubber(c, dt) {
@@ -1132,7 +1150,7 @@ function step(dt) {
     const off = !c.air && c.d > TW / 2 + 3, ms = off ? 75 : (c.p ? c.max : Math.min(BOT_TOP, c.max * c.rb));
 
     // direksiyon yumuşatma: tuş anında fırlamaz, yumuşakça açılır ve hızlıca merkeze döner
-    c.sm += (st - c.sm) * Math.min(1, (c.p ? (st ? 8 : 12) : 16) * dt);
+    c.sm += (st - c.sm) * Math.min(1, (c.p ? (st ? (tc.ax ? 6 : 8) : 12) : 16) * dt);
 
     // drift (oyuncu): tuşa bas + direksiyon -> kay, şarj ol, bırakınca mini-turbo
     if (c.p) {
@@ -1843,7 +1861,8 @@ function tower(sx, sy) {
 
 function loc(c, dz) { iso(-dz); g.translate(c.x, c.y); g.rotate(c.a); }
 
-const KS = 32, spr = {}, KC = { w: '#2c2c36', hb: '#c8c8d4', ex: '#8a8a96', wh: '#f4f4f4', vz: '#1f5f98', vl: '#8fd0ff' };
+const KS = 32, spr = {}, KC = { w: '#2c2c36', hb: '#c8c8d4', ex: '#8a8a96', wh: '#f4f4f4', vz: '#1f5f98', vl: '#8fd0ff',
+  gs: '#25405f', gh: '#7fc4f0', ch: '#dcdce8', bk: '#1a1a22', rl: '#ff2d2d', hl: '#fff6b8', am: '#ffae1a', ca: '#2a2a34' };
 const DR = [
   ['#f5c9a0','#7a1010','#ffffff','#222222'],
   ['#c98a5a','#16505c','#ffe040','#ffffff'],
@@ -1852,35 +1871,44 @@ const DR = [
   ['#8a5a3a','#6a5008','#222222','#222222'],
   ['#f5c9a0','#46206a','#ffe040','#ffffff']
 ];
-let KM = null;
+// araç modelleri vehicles.js içinde (VEH / vmodel); kart = 0. Seçili araç: vehIdx
+function kmodel(vm) { return vmodel(vm | 0); }
 
-function kmodel() {
-  if (KM) return KM;
-  const m = new Map(), B = (a, b, c, d, e, f, k) => {
-    for (let x = a; x < b; x++) for (let y = c; y < d; y++) for (let z = e; z < f; z++) m.set(x + ',' + y + ',' + z, k);
-  };
-  B(-10, 10, -4, 4, 1, 2, 'dk');
-  B(-10, -4, -7, -4, 0, 5, 'w'); B(-10, -4, 4, 7, 0, 5, 'w'); B(5, 9, -7, -4, 0, 4, 'w'); B(5, 9, 4, 7, 0, 4, 'w');
-  B(-8, -6, -7, -6, 1, 4, 'hb'); B(-8, -6, 6, 7, 1, 4, 'hb'); B(6, 8, -7, -6, 1, 3, 'hb'); B(6, 8, 6, 7, 1, 3, 'hb');
-  B(-9, -1, -4, 4, 2, 5, 'b'); B(-1, 4, -4, 4, 2, 4, 'b'); B(4, 10, -3, 3, 2, 4, 'b'); B(-3, 4, -5, -4, 2, 4, 'b'); B(-3, 4, 4, 5, 2, 4, 'b');
-  B(10, 12, -5, 5, 1, 3, 'dk'); B(9, 10, -2, 2, 3, 4, 'wh');
-  B(-9, -1, -1, 1, 4, 5, 'hs'); B(4, 9, -1, 1, 3, 4, 'hs');
-  B(-8, -4, -2, 2, 5, 8, 'dk'); B(-11, -9, -3, -2, 2, 4, 'ex'); B(-11, -9, 2, 3, 2, 4, 'ex');
-  B(-10, -9, -3, -2, 5, 8, 'dk'); B(-10, -9, 2, 3, 5, 8, 'dk');
-  B(-12, -8, -7, 7, 8, 9, 'b'); B(-12, -8, -7, -6, 7, 11, 'dk'); B(-12, -8, 6, 7, 7, 11, 'dk');
-  B(-7, -5, -3, 3, 4, 11, 'dk'); B(-5, -1, -3, 3, 5, 11, 'st'); B(-5, -1, -4, 4, 9, 11, 'st');
-  B(-1, 3, -4, -3, 8, 10, 'st'); B(-1, 3, 3, 4, 8, 10, 'st');
-  B(3, 4, -4, -3, 8, 10, 'gl'); B(3, 4, 3, 4, 8, 10, 'gl'); B(3, 4, -1, 1, 5, 9, 'dk'); B(4, 5, -4, 4, 8, 10, 'dk');
-  B(-4, -2, -1, 1, 11, 12, 'sk'); B(-5, 0, -3, 3, 11, 16, 'h'); B(-4, -1, -2, 2, 16, 17, 'h');
-  B(-5, 0, -1, 1, 15, 16, 'hs'); B(-4, -1, -1, 1, 16, 17, 'hs');
-  B(0, 1, -2, 2, 11, 12, 'h'); B(0, 1, -2, 2, 12, 14, 'vz'); B(0, 1, 1, 2, 13, 14, 'vl');
-  return KM = m;
+// Menü / sonuç ekranı için aracın yandan piksel resmi (data URL, önbellekli)
+const vimg = {};
+function vside(vm, body, dk, helm, ck) {
+  ck = ck | 0;
+  const key = vm + '_' + body + '_' + dk + '_' + helm + '_' + ck;
+  if (vimg[key]) return vimg[key];
+  const M = kmodel(vm), cols = { ...KC, b: body, dk, h: helm, sk: DR[ck][0], st: DR[ck][1], hs: DR[ck][2], gl: DR[ck][3] };
+  const rgb = h => [1, 3, 5].map(j => parseInt(h.substr(j, 2), 16));
+  let x0 = 1e9, x1 = -1e9, z1 = 0;
+  const best = new Map();
+  for (const [k, v] of M) {
+    const [x, y, z] = k.split(',').map(Number), bk = x + ',' + z, o = best.get(bk);
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); z1 = Math.max(z1, z);
+    if (!o || y > o.y) best.set(bk, { y, v, x, z });
+  }
+  const PW = x1 - x0 + 1, PH = z1 + 1, c0 = document.createElement('canvas');
+  c0.width = PW + 2; c0.height = PH + 2;
+  const g0 = c0.getContext('2d');
+  for (const o of best.values()) {
+    const top = !best.has(o.x + ',' + (o.z + 1)), col = rgb(cols[o.v]), m = top ? 1.22 : (o.z === 0 ? .8 : 1);
+    g0.fillStyle = 'rgb(' + col.map(c => Math.min(255, Math.round(c * m))).join(',') + ')';
+    g0.fillRect(o.x - x0 + 1, PH - 1 - o.z + 1, 1, 1);
+  }
+  const c1 = document.createElement('canvas'); c1.width = c0.width + 2; c1.height = c0.height + 2;
+  const g1 = c1.getContext('2d');
+  [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(d => g1.drawImage(c0, 1 + d[0], 1 + d[1]));
+  g1.globalCompositeOperation = 'source-in'; g1.fillStyle = '#14110f'; g1.fillRect(0, 0, c1.width, c1.height);
+  g1.globalCompositeOperation = 'source-over'; g1.drawImage(c0, 1, 1);
+  return vimg[key] = c1.toDataURL();
 }
 
 function kspr(c, i) {
-  const ck = c.ck != null ? c.ck : c.idx, key = ck + '_' + i;
+  const ck = c.ck != null ? c.ck : c.idx, vm = c.vm | 0, key = vm + '_' + ck + '_' + i;
   if (spr[key]) return spr[key];
-  const M = kmodel(), a = i * Math.PI * 2 / KS, ca = Math.cos(a), sa = Math.sin(a);
+  const M = kmodel(vm), a = i * Math.PI * 2 / KS, ca = Math.cos(a), sa = Math.sin(a);
   const cols = { ...KC, b: c.body, dk: c.dk, h: c.helm, sk: DR[ck][0], st: DR[ck][1], hs: DR[ck][2], gl: DR[ck][3] };
   const rgb = h => [1, 3, 5].map(j => parseInt(h.substr(j, 2), 16)), SW = 56, SH = 56, OXs = 28, OYs = 40;
   const img = new ImageData(SW, SH), zb = new Float32Array(SW * SH).fill(-1e9);
@@ -1926,13 +1954,15 @@ function car(c) {
   const [a0, b0] = P2S(c.x, c.y, c.z || 0), sx = Math.round(a0), sy = Math.round(b0);
   const i = ((Math.round(c.a / (Math.PI * 2) * KS) % KS) + KS) % KS;
   g.drawImage(kspr(c, i), sx - 28, sy - 40);
-  if (c.nick && !c.p) tx_(c.nick, sx, sy - 30, '#fff', 6, 'center');                 // online oyuncu etiketi
+  const vh = (VEH[c.vm | 0] || VEH[0]).h;
+  if (c.nick && !c.p) tx_(c.nick, sx, sy - vh - 13, '#fff', 6, 'center');                 // online oyuncu etiketi
   if (c.p) {
     const u = Math.round(Math.sin(T * 8));
-    g.fillStyle = '#14110f'; g.fillRect(sx - 4, sy - 26 - u, 9, 3);
-    g.fillStyle = '#ffe040'; g.fillRect(sx - 3, sy - 25 - u, 7, 1);
-    g.fillRect(sx - 2, sy - 24 - u, 5, 1);
-    g.fillRect(sx - 1, sy - 23 - u, 3, 1);
+    const my = sy - vh - 9 - u;
+    g.fillStyle = '#14110f'; g.fillRect(sx - 4, my, 9, 3);
+    g.fillStyle = '#ffe040'; g.fillRect(sx - 3, my + 1, 7, 1);
+    g.fillRect(sx - 2, my + 2, 5, 1);
+    g.fillRect(sx - 1, my + 3, 3, 1);
   }
 }
 
