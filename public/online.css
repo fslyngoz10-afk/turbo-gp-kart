@@ -59,3 +59,22 @@
 html.rot #rotate{display:none!important}   /* döndürürken ipucu yanıp sönmesin */
 html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 input,textarea{-webkit-user-select:text;user-select:text}
+
+/* ---- Kupa sistemi ---- */
+#olCup{position:fixed;left:50%;top:5vh;transform:translate(-50%,-140%);z-index:260;display:flex;align-items:center;gap:1em;padding:.9em 1.3em;
+  background:#0a0e1c;border:.3em solid #000;box-shadow:inset 0 0 0 .2em var(--y);font-family:var(--px);font-size:var(--s);color:#fff;
+  transition:transform .45s var(--ease-pop);pointer-events:none}
+#olCup.on{transform:translate(-50%,0)}
+#olCup b{display:block;font-size:1.1em;letter-spacing:.05em;text-shadow:.1em .1em 0 #000}
+#olCup span{display:block;font-size:.7em;color:#cbd5e1;margin-top:.35em}
+#olCup .cupIc{font-size:2.6em;line-height:1;color:var(--cc);text-shadow:.08em .08em 0 #000,0 0 .6em var(--cc);animation:cupb .8s ease-in-out infinite alternate}
+@keyframes cupb{to{transform:translateY(-.12em) scale(1.08)}}
+.olst.olcup{display:none}.olst.olcup.on{display:flex}
+.olCupTop{display:flex;gap:1.4em;flex-wrap:wrap;align-items:flex-end;margin:.2em 0 .8em}
+.olCupTop b{display:block;font-size:1.7em;color:var(--y);text-shadow:.1em .1em 0 #000}
+.olCupTop small{display:block;font-size:.62em;color:#94a3b8;margin-top:.3em}
+.olCupTop>div>span{font-size:1.25em;margin-right:.4em}
+
+.frCode{font-size:1.3em;color:var(--y);letter-spacing:.12em;text-shadow:.1em .1em 0 #000}
+.olTr.frR{grid-template-columns:1.6em 1fr auto}
+.olTr.frR .olbtn{font-size:.7em;padding:.5em .7em}

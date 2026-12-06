@@ -75,7 +75,7 @@ function connect(cb) {
   wsErr = '';
   try { ws = new WebSocket(WS_URL); } catch (e) { wsErr = NOSRV; render(); return; }
   const mine = ws;
-  ws.onopen = () => { wsOk = true; wsSend({ t: 'hello', pid: prof.pid, name: prof.name || 'OYUNCU' }); const q = pending; pending = []; q.forEach(f => f()); lobbyReady(); render(); };
+  ws.onopen = () => { wsOk = true; wsSend({ t: 'hello', pid: prof.pid, name: prof.name || 'OYUNCU' }); wsSend({ t: 'f_cups', pts: cups.pts | 0 }); const q = pending; pending = []; q.forEach(f => f()); lobbyReady(); render(); };
   ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } onMsg(m); };
   ws.onerror = () => { if (mine === ws && !wsOk) { wsErr = NOSRV; render(); } };
   ws.onclose = () => {
@@ -90,7 +90,8 @@ let autoQuick = false;
 function tryAutoQuick() { if (autoQuick && wsOk && !room) { autoQuick = false; msg = ''; wsSend({ t: 'quick', map: MAPS[lob.map].id, laps: lob.laps }); } }
 function lobbyReady() { tryAutoQuick(); }
 function onMsg(m) {
-  if (m.t === 'room') { room = m; O.slot = m.you; syncMap(m); render(); }
+  if (m.t && m.t.slice(0, 2) === 'f_') { onFriendMsg(m); return; }
+  if (m.t === 'room') { room = m; O.slot = m.you; syncMap(m); if (friendRoom && !O.active) { friendRoom = false; if (view !== 'lobby' || !ov.classList.contains('on')) openOv('lobby'); } render(); }
   else if (m.t === 'err') { msg = m.msg; render(); }
   else if (m.t === 'left_room') { room = null; render(); }
   else if (m.t === 'start') startOnline(m);
@@ -112,6 +113,88 @@ function syncMap(r) {
   if (mi >= 0 && (mi !== mapIdx || LAPS !== r.laps)) { LAPS = r.laps; selectMap(mi); state = 'menu'; resumeRace = false; }
 }
 
+
+/* ---------- KUPA SİSTEMİ ----------
+   Her online yarışın sonunda bitiren HER oyuncu kupa kazanır:
+   1. ALTIN (10) · 2. GÜMÜŞ (7) · 3. BRONZ (5) · 4-6. KATILIM kupası (3/2/1 puan).
+   Kupalar tarayıcıda (oyuncu profiliyle) saklanır; pist bazında da tutulur. */
+const CUP_KEY = 'turboGpKartCups';
+const CUP_PTS = [10, 7, 5, 3, 2, 1];
+const CUP_T = [
+  { k: 'g', n: 'ALTIN KUPA', c: '#ffd23a' }, { k: 's', n: 'GÜMÜŞ KUPA', c: '#d5dbe6' },
+  { k: 'b', n: 'BRONZ KUPA', c: '#d98a4a' }, { k: 'p', n: 'KATILIM KUPASI', c: '#7fd0ff' }
+];
+const cupTier = pos => CUP_T[Math.min(3, Math.max(0, pos - 1))];
+let cups = { pts: 0, races: 0, g: 0, s: 0, b: 0, p: 0, maps: {}, hist: [] };
+try { const j = JSON.parse(localStorage.getItem(CUP_KEY) || 'null'); if (j && typeof j === 'object') cups = Object.assign(cups, j); } catch (e) {}
+const saveCups = () => { try { localStorage.setItem(CUP_KEY, JSON.stringify(cups)); } catch (e) {} };
+O.cupTotal = () => cups.pts | 0;
+function awardCup(arr, c, mapId) {
+  const done = arr.filter(x => x.fin).sort((a, b) => a.ft - b.ft);
+  const pos = Math.max(1, Math.min(6, done.indexOf(c) + 1 || 6));
+  const t = cupTier(pos), pts = CUP_PTS[pos - 1];
+  cups.pts += pts; cups.races++; cups[t.k]++;
+  const m = cups.maps[mapId] || (cups.maps[mapId] = { g: 0, s: 0, b: 0, p: 0, pts: 0 });
+  m[t.k]++; m.pts += pts;
+  cups.hist.unshift({ m: mapId, pos, pts, t: Date.now() }); cups.hist.length = Math.min(cups.hist.length, 30);
+  saveCups(); wsSend({ t: 'f_cups', pts: cups.pts | 0 });
+  showCupPop(pos, t, pts);
+  if (view === 'cups') render();
+}
+let cupT = 0;
+const cupPop = document.createElement('div'); cupPop.id = 'olCup'; document.body.appendChild(cupPop);
+function showCupPop(pos, t, pts) {
+  cupPop.innerHTML = `<div class="cupIc" style="--cc:${t.c}">♛</div><div><b style="color:${t.c}">${t.n}!</b><span>${pos}. SIRA · +${pts} PUAN</span><span>TOPLAM: ${cups.pts} PUAN · ${cups.races} YARIŞ</span></div>`;
+  cupPop.classList.add('on'); clearTimeout(cupT); cupT = setTimeout(() => cupPop.classList.remove('on'), 6000);
+  const st = $('#olCupStat'); if (st) { st.classList.add('on'); $('#olCupV').textContent = '+' + pts; $('#olCupL').textContent = t.n + ' · TOPLAM ' + cups.pts; $('#olCupV').style.color = t.c; }
+}
+O.openCups = () => openOv('cups');
+const cupRow = m => `<span style="color:#ffd23a">♛${m.g || 0}</span> <span style="color:#d5dbe6">♛${m.s || 0}</span> <span style="color:#d98a4a">♛${m.b || 0}</span> <span style="color:#7fd0ff">♛${m.p || 0}</span>`;
+function cupsView() {
+  let h = head('★ KUPALARIM');
+  h += `<div class="olCupTop"><div><b>${cups.pts}</b><small>TOPLAM PUAN</small></div><div><b>${cups.races}</b><small>ONLINE YARIŞ</small></div><div>${cupRow(cups)}<small>ALTIN · GÜMÜŞ · BRONZ · KATILIM</small></div></div>`;
+  h += '<div class="olNote">Her online yarışı bitirdiğinde kupa kazanırsın: 1. altın, 2. gümüş, 3. bronz, diğerleri katılım kupası.</div>';
+  const rows = MAPS.map((mp, i) => ({ mp, i, m: cups.maps[mp.id] })).filter(r => r.m);
+  h += rows.length ? `<div class="olTbl">${rows.map(r => `<div class="olTr"><span class="n">${r.i + 1}.</span><span>${esc(r.mp.name)}${r.mp.long ? ' <small style="color:var(--c)">UZUN</small>' : ''}</span><span class="t">${cupRow(r.m)} · ${r.m.pts}</span></div>`).join('')}</div>`
+    : '<div class="olNote">Henüz kupan yok. ONLINE YARIŞ\'a katıl, ilk kupanı kazan!</div>';
+  return h;
+}
+
+
+/* ---------- ARKADAŞ SİSTEMİ (sunucu: friends-server.js) ---------- */
+let fr = { code: '', friends: [], incoming: [], note: '', err: '', inv: null, input: '' };
+let friendRoom = false;
+O.friendBadge = () => fr.incoming.length;
+O.openFriends = () => { fr.err = ''; fr.note = ''; if (!prof.name) { askName(() => O.openFriends(), () => {}); return; } openOv('friends'); connect(() => wsSend({ t: 'f_get' })); };
+const fSend = o => { fr.err = ''; fr.note = ''; wsSend(o); };
+function onFriendMsg(m) {
+  if (m.t === 'f_state') { fr.code = m.code; fr.friends = m.friends || []; fr.incoming = m.incoming || []; if (view === 'friends') render(); }
+  else if (m.t === 'f_err') { fr.err = m.msg; fr.note = ''; if (view === 'friends') render(); else toast(m.msg); }
+  else if (m.t === 'f_ok') { fr.note = m.msg; fr.err = ''; if (view === 'friends') render(); else toast(m.msg); }
+  else if (m.t === 'f_invite') {
+    if (O.active) { toast(m.from.name + ' seni yarışa çağırıyor (yarış bitince arkadaş listesinden)'); return; }
+    fr.inv = m; openOv('finv');
+  }
+}
+function friendsView() {
+  let h = head('☻ ARKADAŞLAR');
+  h += `<div class="olNote">SENİN KODUN</div><div class="olRow"><b class="frCode" id="frCode">${esc(fr.code || '...')}</b><button class="olbtn" data-act="frCopy" tabindex="-1">KOPYALA</button></div>`;
+  h += `<div class="olRow"><input id="frIn" class="olIn" maxlength="10" autocomplete="off" spellcheck="false" placeholder="KRT-XXXXXX" value="${esc(fr.input)}"><button class="olbtn pri" data-act="frAdd" tabindex="-1">EKLE</button></div>`;
+  if (fr.err) h += `<div class="olErr">${esc(fr.err)}</div>`; else if (fr.note) h += `<div class="olNote" style="color:var(--g,#4ade80)">${esc(fr.note)}</div>`;
+  if (!wsOk) h += '<div class="olNote">Sunucuya bağlanılıyor...</div>';
+  if (fr.incoming.length) h += `<div class="olNote">GELEN İSTEKLER (${fr.incoming.length})</div><div class="olTbl">${fr.incoming.map(p => `<div class="olTr frR"><span class="n">+</span><span>${esc(p.name)}</span><span class="t"><button class="olbtn pri" data-act="frAcc" data-v="${p.code}" tabindex="-1">KABUL</button> <button class="olbtn red" data-act="frDec" data-v="${p.code}" tabindex="-1">RED</button></span></div>`).join('')}</div>`;
+  h += `<div class="olNote">ARKADAŞLARIM (${fr.friends.length})</div>`;
+  h += fr.friends.length ? `<div class="olTbl">${fr.friends.map(p => `<div class="olTr frR"><span class="n" style="color:${p.on ? '#4ade80' : '#64748b'}">●</span><span>${esc(p.name)} <small style="color:#94a3b8">♛ ${p.pts | 0}</small></span><span class="t">${p.on ? `<button class="olbtn pri" data-act="frInv" data-v="${p.code}" tabindex="-1">DAVET ET</button> ` : '<small style="color:#64748b">ÇEVRİMDIŞI</small> '}<button class="olbtn red" data-act="frDel" data-v="${p.code}" tabindex="-1">✕</button></span></div>`).join('')}</div>`
+    : '<div class="olNote">Henüz arkadaşın yok. Kodunu paylaş veya arkadaşının kodunu gir.</div>';
+  return h;
+}
+function invView() {
+  const m = fr.inv; if (!m) return head('DAVET') ;
+  const mp = MAPS.find(x => x.id === m.map);
+  return head('☍ YARIŞ DAVETİ') + `<div class="olNote"><b style="color:var(--y)">${esc(m.from.name)}</b> seni yarışa çağırıyor<br>PİST: ${esc(mp ? mp.name : m.map)} · ${m.laps} TUR</div>
+    <div class="olRow"><button class="olbtn pri" data-act="invYes" tabindex="-1">KATIL</button><button class="olbtn red" data-act="invNo" tabindex="-1">REDDET</button></div>`;
+}
+
 /* ---------- yarış başlat / bitir / skor gönder ---------- */
 function startOnline(m) {
   O.roster = m.players; O.slot = m.slot; O.active = true;
@@ -124,12 +207,14 @@ function startOnline(m) {
 }
 O.onBegin = () => {
   O.token = null;
+  const cs = $('#olCupStat'); if (cs) cs.classList.remove('on');
   const st = $('#olStat'); if (st) st.classList.remove('on');
   const map = MAPS[mapIdx].id, laps = LAPS;
   fetch(SERVER + '/api/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pid: prof.pid, map, laps }) })
     .then(r => r.ok ? r.json() : null).then(j => { if (j && j.token && state !== 'menu') O.token = j.token; }).catch(() => {});
 };
 O.onFinish = c => {
+  if (O.active) { const arr = cars, mid = MAPS[mapIdx].id; setTimeout(() => awardCup(arr, c, mid), 1500); }   // uzak oyuncuların bitiş mesajları gelsin diye kısa bekle
   if (O.active) wsSend({ t: 'fin', ft: +c.ft.toFixed(3), bl: +(c.bl || 0).toFixed(3) });
   submitScore(c);
 };
@@ -194,6 +279,10 @@ function toast(t) { tst.textContent = t; tst.classList.add('on'); clearTimeout(t
   st.innerHTML = '<div><div class="l" id="olL">ONLINE SIRA</div><div class="v" id="olV">--</div></div><button class="olbtn" id="olLb" tabindex="-1">LİDERLİK ▸</button>';
   d.appendChild(st);
   $('#olLb').onclick = () => O.openLeaderboard();
+  const cs = document.createElement('div'); cs.className = 'stat olst olcup'; cs.id = 'olCupStat';
+  cs.innerHTML = '<div><div class="l" id="olCupL">KUPA</div><div class="v" id="olCupV">--</div></div><button class="olbtn" id="olCupBtn" tabindex="-1">KUPALARIM ▸</button>';
+  d.appendChild(cs);
+  $('#olCupBtn').onclick = () => O.openCups();
 })();
 
 let view = 'lb', nameCb = null, nameCancel = null;
@@ -225,6 +314,12 @@ function render() {
   if (view === 'name') {
     h = head('OYUNCU ADI') + `<div class="olNote">Liderlik tablosunda ve yarışlarda bu isimle görünürsün. (en çok 12 karakter)</div>
       <div class="olRow"><input id="olName" class="olIn nm" maxlength="12" autocomplete="off" spellcheck="false" placeholder="ADIN" value="${esc(prof.name)}"><button class="olbtn pri" data-act="saveName" tabindex="-1">KAYDET</button></div>`;
+  } else if (view === 'cups') {
+    h = cupsView();
+  } else if (view === 'friends') {
+    h = friendsView();
+  } else if (view === 'finv') {
+    h = invView();
   } else if (view === 'leave') {
     h = head('YARIŞTAN ÇIK?') + `<div class="olNote">Çıkarsan bu yarış senin için biter ve odadan ayrılırsın. Diğer oyuncular yarışmaya devam eder.</div>
       <div class="olRow"><button class="olbtn pri" data-act="close" tabindex="-1">YARIŞA DEVAM</button><button class="olbtn red" data-act="quit" tabindex="-1">ÇIK</button></div>`;
@@ -268,7 +363,10 @@ function render() {
     if (msg && !(wsOk && !room)) h += `<div class="olErr">${esc(msg)}</div>`;
     else if (msg) h += `<div class="olErr">${esc(msg)}</div>`;
   }
+  const keep = view === 'friends' && document.activeElement && document.activeElement.id === 'frIn';
+  if (view === 'friends') { const i0 = $('#frIn'); if (i0) fr.input = i0.value; }
   box.innerHTML = h;
+  if (keep) { const i1 = $('#frIn'); if (i1) { i1.focus(); i1.setSelectionRange(i1.value.length, i1.value.length); } }
 }
 
 box.addEventListener('click', e => {
@@ -279,6 +377,14 @@ box.addEventListener('click', e => {
   else if (a === 'saveName') saveName();
   else if (a === 'rename') askName(() => openOv('lb'), () => openOv('lb'));
   else if (a === 'quit') quitRace();
+  else if (a === 'frAdd') { const i = $('#frIn'), c = i ? i.value.trim().toUpperCase() : ''; if (c) { fr.input = ''; fSend({ t: 'f_add', code: c }); render(); } }
+  else if (a === 'frAcc') fSend({ t: 'f_accept', code: v });
+  else if (a === 'frDec') fSend({ t: 'f_decline', code: v });
+  else if (a === 'frDel') fSend({ t: 'f_remove', code: v });
+  else if (a === 'frInv') { friendRoom = true; fSend({ t: 'f_invite', code: v, map: MAPS[mapIdx].id, laps: LAPS }); }
+  else if (a === 'frCopy') { try { navigator.clipboard.writeText(fr.code); fr.note = 'Kod kopyalandı'; } catch (e) { fr.note = 'Kodu elle kopyala: ' + fr.code; } render(); }
+  else if (a === 'invYes') { friendRoom = true; wsSend({ t: 'f_inv_accept' }); fr.inv = null; autoQuick = false; openOv('lobby'); }
+  else if (a === 'invNo') { wsSend({ t: 'f_inv_decline' }); fr.inv = null; closeOv(); }
   else if (a === 'lbRetry') { loadLb(); render(); }
   else if (a === 'lbMap') { lb.map = wrap(lb.map, +v); loadLb(); render(); }
   else if (a === 'lbLaps') { lb.laps = +v; loadLb(); render(); }
@@ -306,6 +412,7 @@ ov.addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (view === 'name') cancelName(); else closeOv(); }
   else if (e.key === 'Enter') {
     if (view === 'name') saveName();
+    else if (view === 'friends') { const b = $('[data-act="frAdd"]'); b && b.click(); }
   }
 });
 // game.js, panel açıkken tuşları buraya yönlendirir

@@ -182,6 +182,72 @@ const MAPS = [
       { kind: 'bleacher', x: 150, y: -250, angle: -Math.PI/2, rows: 5, cols: 16, spacingX: 9, spacingY: 11, seatColors: ['#f97316','#fff','#1c1917'], roofColor: '#9a3412', bannerText: 'LAV TRİBÜN' },
       { kind: 'bleacher', x: -450, y: 620, angle: 0, rows: 5, cols: 18, spacingX: 9, spacingY: 11, seatColors: ['#facc15','#1c1917','#ef4444'], roofColor: '#713f12', bannerText: 'KÜL TRİBÜN' }
     ]
+  },
+  {
+    id: 'maraton',
+    name: 'MARATON ORMAN',
+    subtitle: 'Uzun Orman Ultra Pisti',
+    long: true,
+    theme: { envType: 'forest', groundBase: '#27481c', tileA: '#244318', tileB: '#2d5221', detailLight: '#5d8a2c', detailDark: '#16300f', dirtPatch: '#6b4a26', roadShadow: '#0b160a', curbOutA: '#f1dfb8', curbOutB: '#c2571a', curbInA: '#fff4dc', curbInB: '#9a3b12', asphaltEdge: '#221a12', asphalt: '#5a544b', asphaltInner: '#4f4a42', banner: '#c2571a', bannerText: 'MARATON', flowerPalette: ['#f59e0b','#ef4444','#fde68a','#fb923c'], hasGrandstandArea: false },
+    ai: { stars: 4, spd: 1.056, rub: 0.084, corner: 1.34, cap: 0.50, look: 2, lane: 0.60 },
+    points: [[0,300],[0,0],[0,-300],[-293,-698],[-502,-845],[-742,-974],[-1021,-1077],[-1340,-1104],[-1656,-1082],[-1984,-1086],[-2311,-1032],[-2484,-834],[-2541,-622],[-2692,-479],[-2874,-328],[-2983,-143],[-3105,74],[-3118,314],[-2831,470],[-2455,530],[-2206,632],[-1963,759],[-1655,790],[-1349,764],[-1047,741],[-752,678],[-497,563],[-279,419]],
+    stands: [
+      { kind: 'main', x: -102, y: 20, angle: Math.PI/2, rows: 7, cols: 24, spacingX: 9, spacingY: 11, seatColors: ['#c2571a','#fde68a','#3f2a12'], roofColor: '#7c2d12', bannerText: 'MARATON ARENA' },
+      { kind: 'bleacher', x: -862, y: -1160, angle: -0.347, rows: 5, cols: 16, spacingX: 9, spacingY: 11, seatColors: ['#15803d','#fef3c7','#78350f'], roofColor: '#14532d', bannerText: 'MARATON TRİBÜN 1' },
+      { kind: 'bleacher', x: -2547, y: -436, angle: -2.468, rows: 5, cols: 16, spacingX: 9, spacingY: 11, seatColors: ['#b45309','#fff','#166534'], roofColor: '#78350f', bannerText: 'MARATON TRİBÜN 2' },
+      { kind: 'bleacher', x: -2352, y: 700, angle: 2.702, rows: 5, cols: 16, spacingX: 9, spacingY: 11, seatColors: ['#15803d','#fef3c7','#78350f'], roofColor: '#14532d', bannerText: 'MARATON TRİBÜN 3' },
+      { kind: 'bleacher', x: -743, y: 542, angle: 0.371, rows: 5, cols: 16, spacingX: 9, spacingY: 11, seatColors: ['#b45309','#fff','#166534'], roofColor: '#78350f', bannerText: 'MARATON TRİBÜN 4' }
+    ]
+  },
+  {
+    id: 'colultra',
+    name: 'ÇÖL ULTRA',
+    subtitle: 'Sonsuz Çöl & Kanyon Pisti',
+    long: true,
+    theme: { envType: 'canyon', groundBase: '#d9a15a', tileA: '#d39a52', tileB: '#e0aa63', detailLight: '#f0c585', detailDark: '#a86a2c', roadShadow: '#2a170c', curbOutA: '#fff1d6', curbOutB: '#e0542a', curbInA: '#fff1d6', curbInB: '#a8232b', asphaltEdge: '#2e251f', asphalt: '#6d6560', asphaltInner: '#625b56', banner: '#f97316', bannerText: 'ÇÖL ULTRA', flowerPalette: ['#ef4444','#fbbf24','#fb923c','#fff7ed'], hasGrandstandArea: false },
+    ai: { stars: 5, spd: 1.056, rub: 0.084, corner: 1.34, cap: 0.50, look: 2, lane: 0.60 },
+    points: [[0,300],[0,0],[0,-300],[-274,-711],[-510,-850],[-782,-958],[-1062,-1057],[-1373,-1117],[-1700,-1109],[-2018,-1089],[-2358,-1084],[-2688,-1020],[-2963,-893],[-3259,-763],[-3519,-593],[-3477,-358],[-3183,-150],[-3031,6],[-3086,188],[-3065,386],[-2897,554],[-2689,720],[-2411,859],[-2052,891],[-1700,854],[-1368,832],[-1038,790],[-754,683],[-521,543],[-308,397]],
+    stands: [
+      { kind: 'main', x: -102, y: 20, angle: Math.PI/2, rows: 7, cols: 24, spacingX: 9, spacingY: 11, seatColors: ['#e0542a','#ffe9a8','#2c2420'], roofColor: '#8c2d19', bannerText: 'ÇÖL ULTRA ARENA' },
+      { kind: 'bleacher', x: -1030, y: -1178, angle: -0.262, rows: 5, cols: 16, spacingX: 9, spacingY: 11, seatColors: ['#2563eb','#fff','#f59e0b'], roofColor: '#1e3a8a', bannerText: 'ÇÖL ULTRA TRİBÜN 1' },
+      { kind: 'bleacher', x: -3348, y: -576, angle: -2.619, rows: 5, cols: 16, spacingX: 9, spacingY: 11, seatColors: ['#dc2626','#fde047','#fff'], roofColor: '#7f1d1d', bannerText: 'ÇÖL ULTRA TRİBÜN 2' },
+      { kind: 'bleacher', x: -2755, y: 826, angle: 2.581, rows: 5, cols: 16, spacingX: 9, spacingY: 11, seatColors: ['#2563eb','#fff','#f59e0b'], roofColor: '#1e3a8a', bannerText: 'ÇÖL ULTRA TRİBÜN 3' },
+      { kind: 'bleacher', x: -808, y: 570, angle: 0.450, rows: 5, cols: 16, spacingX: 9, spacingY: 11, seatColors: ['#dc2626','#fde047','#fff'], roofColor: '#7f1d1d', bannerText: 'ÇÖL ULTRA TRİBÜN 4' }
+    ]
+  },
+  {
+    id: 'metropol',
+    name: 'METROPOL GP',
+    subtitle: 'Uzun Şehir Çevre Yolu',
+    long: true,
+    theme: { envType: 'street', groundBase: '#3f4b5e', tileA: '#5a6a82', tileB: '#4a586d', detailLight: '#8da0ba', detailDark: '#2b3547', roadShadow: '#0b1020', curbOutA: '#22d3ee', curbOutB: '#1e293b', curbInA: '#ffffff', curbInB: '#a855f7', asphaltEdge: '#0b1220', asphalt: '#2f3a4d', asphaltInner: '#263043', banner: '#a855f7', bannerText: 'METROPOL', flowerPalette: ['#22d3ee','#f472b6','#facc15','#ffffff'], hasGrandstandArea: false },
+    ai: { stars: 4, spd: 1.056, rub: 0.084, corner: 1.34, cap: 0.50, look: 2, lane: 0.60 },
+    points: [[0,300],[0,0],[0,-300],[-111,-559],[-255,-736],[-441,-888],[-653,-1021],[-894,-1129],[-1158,-1222],[-1450,-1300],[-1759,-1283],[-2001,-1121],[-2165,-933],[-2369,-823],[-2616,-722],[-2773,-554],[-2852,-359],[-2925,-158],[-2916,54],[-2796,246],[-2688,442],[-2579,660],[-2335,802],[-1998,801],[-1706,773],[-1450,807],[-1176,841],[-896,812],[-633,728],[-405,600]],
+    stands: [
+      { kind: 'main', x: -102, y: 20, angle: Math.PI/2, rows: 7, cols: 24, spacingX: 9, spacingY: 11, seatColors: ['#a855f7','#f8fafc','#1e293b'], roofColor: '#6b21a8', bannerText: 'METROPOL ARENA' },
+      { kind: 'bleacher', x: -595, y: -1131, angle: -0.487, rows: 5, cols: 16, spacingX: 9, spacingY: 11, seatColors: ['#06b6d4','#facc15','#fff'], roofColor: '#155e75', bannerText: 'METROPOL TRİBÜN 1' },
+      { kind: 'bleacher', x: -2454, y: -658, angle: -2.806, rows: 5, cols: 16, spacingX: 9, spacingY: 11, seatColors: ['#f43f5e','#1e293b','#fff'], roofColor: '#9f1239', bannerText: 'METROPOL TRİBÜN 2' },
+      { kind: 'bleacher', x: -2668, y: 748, angle: 2.353, rows: 5, cols: 16, spacingX: 9, spacingY: 11, seatColors: ['#06b6d4','#facc15','#fff'], roofColor: '#155e75', bannerText: 'METROPOL TRİBÜN 3' },
+      { kind: 'bleacher', x: -922, y: 690, angle: 0.208, rows: 5, cols: 16, spacingX: 9, spacingY: 11, seatColors: ['#f43f5e','#1e293b','#fff'], roofColor: '#9f1239', bannerText: 'METROPOL TRİBÜN 4' }
+    ]
+  },
+  {
+    id: 'buzul',
+    name: 'BUZUL ULTRA',
+    subtitle: 'Uzun Kar & Buzul Pisti (Rampalı)',
+    long: true,
+    fine: false,
+    theme: { envType: 'snow', groundBase: '#e3eef8', tileA: '#d9e8f5', tileB: '#ecf4fb', detailLight: '#ffffff', detailDark: '#b5c8dc', roadShadow: '#222c3a', curbOutA: '#f1f5f9', curbOutB: '#0ea5e9', curbInA: '#ffffff', curbInB: '#e11d48', asphaltEdge: '#1c2531', asphalt: '#586373', asphaltInner: '#4e5968', banner: '#0ea5e9', bannerText: 'BUZUL', flowerPalette: ['#7dd3fc','#ffffff','#bae6fd','#fda4af'], hasGrandstandArea: false },
+    ai: { stars: 5, spd: 1.056, rub: 0.084, corner: 1.34, cap: 0.50, look: 2, lane: 0.60 },
+    points: [[0,300],[0,0],[0,-300],[-229,-680],[-399,-834],[-613,-967],[-860,-1079],[-1152,-1134],[-1460,-1097],[-1731,-1033],[-2003,-1036],[-2318,-1051],[-2584,-964],[-2758,-810],[-2962,-677],[-3208,-539],[-3316,-350],[-3276,-150],[-3259,44],[-3213,241],[-2960,376],[-2605,423],[-2385,500],[-2260,679],[-2053,845],[-1755,898],[-1446,885],[-1144,852],[-865,772],[-635,649],[-431,516]],
+    ramps: [[-351,-799],[-2646,-918],[-3258,49],[-1492,889]],
+    stands: [
+      { kind: 'main', x: -102, y: 20, angle: Math.PI/2, rows: 7, cols: 24, spacingX: 9, spacingY: 11, seatColors: ['#0ea5e9','#f8fafc','#1e3a8a'], roofColor: '#075985', bannerText: 'BUZUL ARENA' },
+      { kind: 'bleacher', x: -883, y: -1216, angle: -0.264, rows: 5, cols: 16, spacingX: 9, spacingY: 11, seatColors: ['#38bdf8','#fff','#ef4444'], roofColor: '#0c4a6e', bannerText: 'BUZUL TRİBÜN 1' },
+      { kind: 'bleacher', x: -2886, y: -577, angle: -2.599, rows: 5, cols: 16, spacingX: 9, spacingY: 11, seatColors: ['#e0f2fe','#3b82f6','#1e293b'], roofColor: '#1e3a8a', bannerText: 'BUZUL TRİBÜN 2' },
+      { kind: 'bleacher', x: -2491, y: 582, angle: 2.719, rows: 5, cols: 16, spacingX: 9, spacingY: 11, seatColors: ['#38bdf8','#fff','#ef4444'], roofColor: '#0c4a6e', bannerText: 'BUZUL TRİBÜN 3' },
+      { kind: 'bleacher', x: -935, y: 665, angle: 0.360, rows: 5, cols: 16, spacingX: 9, spacingY: 11, seatColors: ['#e0f2fe','#3b82f6','#1e293b'], roofColor: '#1e3a8a', bannerText: 'BUZUL TRİBÜN 4' }
+    ]
   }
 ];
 
@@ -364,6 +430,8 @@ function buildTrackAndScenery(idx) {
   for (const p of S) { bx0 = Math.min(bx0, p[0]); bx1 = Math.max(bx1, p[0]); by0 = Math.min(by0, p[1]); by1 = Math.max(by1, p[1]); }
   bx0 -= 380; bx1 += 380; by0 -= 380; by1 += 380;
   const rx = () => bx0 + rnd() * (bx1 - bx0), ry = () => by0 + rnd() * (by1 - by0);
+  let plen = 0; for (let i = 0; i < N; i++) { const a = S[i], b = S[(i + 1) % N]; plen += Math.hypot(a[0] - b[0], a[1] - b[1]); }
+  const K = mp.long ? Math.max(1, plen / 3800) : 1;   // uzun pistlerde sahne nesneleri pist uzunluğuyla orantılı
 
   const isPointInAnyStand = (x, y, pad = 28) => {
     for (const st of stands) {
@@ -414,7 +482,8 @@ function buildTrackAndScenery(idx) {
     }
   }
 
-  const trackSideIndices = [8, 22, 42, 68, 96, 128, 162, 198, 236, 276, 318, 362];
+  const nSide = Math.round(12 * K);
+  const trackSideIndices = mp.long ? Array.from({ length: nSide }, (_, q) => 8 + Math.round(q * (N - 16) / nSide)) : [8, 22, 42, 68, 96, 128, 162, 198, 236, 276, 318, 362];
   for (let idxS = 0; idxS < trackSideIndices.length; idxS++) {
     const si = trackSideIndices[idxS] % N;
     const p = S[si], q = S[(si + 1) % N];
@@ -489,14 +558,14 @@ function buildTrackAndScenery(idx) {
     }
   } else if (env === 'forest') {
     let treeCount = 0, logCount = 0;
-    for (let n = 0; n < 260 && (treeCount < 95 || logCount < 45); n++) {
-      const x = -1050 + rnd() * 1450;
-      const y = -1150 + rnd() * 1850;
+    for (let n = 0; n < 260 * K && (treeCount < 95 * K || logCount < 45 * K); n++) {
+      const x = mp.long ? rx() : -1050 + rnd() * 1450;
+      const y = mp.long ? ry() : -1150 + rnd() * 1850;
       if (isSafeFromTrack(x, y, 18) && !isPointInAnyStand(x, y, 36)) {
-        if (treeCount < 95 && rnd() < 0.68) {
+        if (treeCount < 95 * K && rnd() < 0.68) {
           items.push({ t: 'forestTree', x, y, z: 0, ph: rnd() * 9, h: 20 + rnd() * 12, kind: rnd() < 0.55 ? 'pine' : 'oak' });
           treeCount++;
-        } else if (logCount < 45) {
+        } else if (logCount < 45 * K) {
           items.push({ t: 'forestDetail', x, y, z: 0, kind: rnd() < 0.5 ? 'stump' : 'fern', c: pick(mp.theme.flowerPalette) });
           logCount++;
         }
@@ -504,15 +573,15 @@ function buildTrackAndScenery(idx) {
     }
   } else if (env === 'street') {
     let bldCount = 0, propCount = 0;
-    for (let n = 0; n < 220 && (bldCount < 46 || propCount < 60); n++) {
-      const x = -1050 + rnd() * 1350;
-      const y = -980 + rnd() * 1650;
+    for (let n = 0; n < 220 * K && (bldCount < 46 * K || propCount < 60 * K); n++) {
+      const x = mp.long ? rx() : -1050 + rnd() * 1350;
+      const y = mp.long ? ry() : -980 + rnd() * 1650;
       if (isSafeFromTrack(x, y, 34) && !isPointInAnyStand(x, y, 48)) {
-        if (bldCount < 46 && rnd() < 0.45) {
+        if (bldCount < 46 * K && rnd() < 0.45) {
           const bColors = ['#94a3b8', '#cbd5e1', '#b45309', '#991b1b', '#334155', '#d97706'];
           items.push({ t: 'building', x, y, z: 0, w: 28 + Math.floor(rnd() * 16), h: 32 + Math.floor(rnd() * 28), c: pick(bColors), win: rnd() < 0.5 ? '#fef08a' : '#bae6fd' });
           bldCount++;
-        } else if (propCount < 60) {
+        } else if (propCount < 60 * K) {
           items.push({ t: 'streetProp', x, y, z: 0, kind: rnd() < 0.55 ? 'lamp' : 'hydrant' });
           propCount++;
         }
@@ -520,13 +589,13 @@ function buildTrackAndScenery(idx) {
     }
   } else if (env === 'snow') {
     let trees = 0, rocks = 0, men = 0;
-    for (let n = 0; n < 520 && (trees < 100 || rocks < 36 || men < 8); n++) {
+    for (let n = 0; n < 520 * K && (trees < 100 * K || rocks < 36 * K || men < 8 * K); n++) {
       const x = rx(), y = ry();
       if (isSafeFromTrack(x, y, 20) && !isPointInAnyStand(x, y, 36)) {
         const q = rnd();
-        if (trees < 100 && q < 0.62) { items.push({ t: 'forestTree', x, y, z: 0, ph: rnd() * 9, h: 20 + rnd() * 12, kind: 'pine', snow: true }); trees++; }
-        else if (rocks < 36 && q < 0.9) { items.push({ t: 'canyonRock', x, y, z: 0, w: 16 + Math.floor(rnd() * 16), h: 12 + Math.floor(rnd() * 14), pal: 'ice' }); rocks++; }
-        else if (men < 8) { items.push({ t: 'streetProp', x, y, z: 0, kind: 'snowman' }); men++; }
+        if (trees < 100 * K && q < 0.62) { items.push({ t: 'forestTree', x, y, z: 0, ph: rnd() * 9, h: 20 + rnd() * 12, kind: 'pine', snow: true }); trees++; }
+        else if (rocks < 36 * K && q < 0.9) { items.push({ t: 'canyonRock', x, y, z: 0, w: 16 + Math.floor(rnd() * 16), h: 12 + Math.floor(rnd() * 14), pal: 'ice' }); rocks++; }
+        else if (men < 8 * K) { items.push({ t: 'streetProp', x, y, z: 0, kind: 'snowman' }); men++; }
       }
     }
   } else if (env === 'harbor') {
@@ -550,14 +619,14 @@ function buildTrackAndScenery(idx) {
     }
   } else if (env === 'canyon') {
     let rockCount = 0, cactusCount = 0;
-    for (let n = 0; n < 220 && (rockCount < 55 || cactusCount < 55); n++) {
-      const x = -1050 + rnd() * 1450;
-      const y = -1120 + rnd() * 1800;
+    for (let n = 0; n < 220 * K && (rockCount < 55 * K || cactusCount < 55 * K); n++) {
+      const x = mp.long ? rx() : -1050 + rnd() * 1450;
+      const y = mp.long ? ry() : -1120 + rnd() * 1800;
       if (isSafeFromTrack(x, y, 20) && !isPointInAnyStand(x, y, 38)) {
-        if (rockCount < 55 && rnd() < 0.5) {
+        if (rockCount < 55 * K && rnd() < 0.5) {
           items.push({ t: 'canyonRock', x, y, z: 0, w: 18 + Math.floor(rnd() * 16), h: 14 + Math.floor(rnd() * 16) });
           rockCount++;
-        } else if (cactusCount < 55) {
+        } else if (cactusCount < 55 * K) {
           items.push({ t: 'cactus', x, y, z: 0, h: 14 + Math.floor(rnd() * 10), c: pick(mp.theme.flowerPalette) });
           cactusCount++;
         }
@@ -682,7 +751,7 @@ let cam = { x: 0, y: 60 }, OX = 0, OY = 0, T = 0, best = 0, flash = 0;
 const tc = {}, k = {};
 // ---- dokunmatik kolaylık modu: otomatik gaz + direksiyon asistanı (klavye kullanılınca kapanır) ----
 let touchPlay = false;
-const ASSIST = .85;    // 0 = asistan kapalı, 1 = tam; joystick'i itince asistan geri çekilir
+const ASSIST = 1;      // 0 = asistan kapalı, 1 = tam; oyuncu direksiyon verdikçe asistan geri çekilir
 addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') touchPlay = true; }, true);
 addEventListener('keydown', () => { touchPlay = false; }, true);
 
@@ -784,6 +853,8 @@ function menuItems() {
   a.push({ id: 'start', label: resumeRace ? 'YENİDEN BAŞLAT' : 'YARIŞA BAŞLA' });
   a.push({ id: 'online', label: 'ONLINE YARIŞ' });
   a.push({ id: 'lb', label: 'LİDERLİK TABLOSU' });
+  a.push({ id: 'friends', label: 'ARKADAŞLAR', val: window.ONLINE && ONLINE.friendBadge && ONLINE.friendBadge() ? ONLINE.friendBadge() + ' İSTEK' : 'EKLE · DAVET' });
+  a.push({ id: 'cups', label: 'KUPALARIM', val: (window.ONLINE && ONLINE.cupTotal ? ONLINE.cupTotal() : 0) + ' PUAN' });
   a.push({ id: 'veh', label: 'ARAÇ', val: VEH[vehIdx].name, arrows: 1 });
   a.push({ id: 'map', label: 'PİST', val: MAPS[mapIdx].name, arrows: 1, stars: MAPS[mapIdx].ai.stars });
   a.push({ id: 'diff', label: 'BOT ZORLUĞU', val: DIFFS[diffIdx].name, arrows: 1 });
@@ -821,6 +892,8 @@ function menuActivate() {
   else if (it.id == 'help') { showHelp = !showHelp; }
   else if (it.id == 'online') { ONLINE.openLobby(); }
   else if (it.id == 'lb') { ONLINE.openLeaderboard(); }
+  else if (it.id == 'cups') { ONLINE.openCups(); }
+  else if (it.id == 'friends') { ONLINE.openFriends(); }
   else menuAdjust(1);
 }
 function menuKey(code) {
@@ -903,13 +976,13 @@ addEventListener('keyup', e => k[e.code] = 0);
   const show = () => { bl.classList.toggle('dn', side < 0); br.classList.toggle('dn', side > 0); };
   const tick = t => {
     const dt = Math.min(.05, (t - last) / 1000 || .016); last = t;
-    if (side) { hold += dt; tc.ax = side * Math.min(1, .55 + hold / .28 * .45); }
+    if (side) { hold += dt; tc.ax = side * Math.min(1, .8 + hold / .15 * .2); }
     raf = side ? requestAnimationFrame(tick) : 0;
   };
   const setSide = s => {
     if (s === side) return;
     side = s; hold = 0; show();
-    if (!s) tc.ax = 0; else { tc.ax = s * .55; if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+    if (!s) tc.ax = 0; else { tc.ax = s * .8; if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
   };
   const pick = e => { const r = zone.getBoundingClientRect(); return e.clientX < r.left + r.width / 2 ? -1 : 1; };
   const release = () => { id = null; setSide(0); };
@@ -1042,12 +1115,22 @@ function ctl(c) {
     dr = s.dr ? 1 : 0;
     if (touchPlay && ctlMode === 0) {
       thr = s.dn ? -1 : 1;                      // otomatik gaz; FREN basılıysa frenle
-      if (!c.air && !c.dft && c.v > 20) {       // yol asistanı: joystick bırakılınca araç yolu takip eder
-        const la = 5 + Math.floor(c.v / 50), t = S[(c.i + la) % N];
-        let df = Math.atan2(t[1] - c.y, t[0] - c.x) - c.a;
-        df = Math.atan2(Math.sin(df), Math.cos(df));
-        const as = Math.max(-1, Math.min(1, df * 2)) * ASSIST, w = Math.max(0, Math.min(1, 1 - Math.abs(st) * 1.5));
-        st = Math.max(-1, Math.min(1, st + as * w));
+      if (!c.air && !c.dft) {
+        const AI = MAPS[mapIdx].ai, cl = x => Math.max(-1, Math.min(1, x));
+        if (c.v > 15) {                         // yol asistanı: aracı yolun üstünde tutar, pist dışındaysa daha sert geri çeker
+          const la = 4 + Math.floor(c.v / 45), t = S[(c.i + la) % N];
+          let df = Math.atan2(t[1] - c.y, t[0] - c.x) - c.a;
+          df = Math.atan2(Math.sin(df), Math.cos(df));
+          const out = c.d > TW / 2 - 6 ? 1.35 : 1, as = cl(df * 2.4) * ASSIST * out, w = Math.max(0, Math.min(1, 1 - Math.abs(st) * 1.1));
+          st = cl(st + as * w);
+        }
+        if (!s.dn) {                            // viraj öncesi otomatik gaz kesme / hafif fren (botların viraj hesabı, biraz cömert)
+          const a1 = S[(c.i + 8) % N], b1 = S[(c.i + 22) % N], a2 = S[(c.i + 9) % N], b2 = S[(c.i + 23) % N];
+          let cv2 = Math.atan2(b2[1] - b1[1], b2[0] - b1[0]) - Math.atan2(a2[1] - a1[1], a2[0] - a1[0]);
+          cv2 = Math.abs(Math.atan2(Math.sin(cv2), Math.cos(cv2)));
+          const tv = c.max * (1 - Math.min(.42, cv2 * AI.corner * .85));
+          if (c.v > tv + 38) thr = -.6; else if (c.v > tv + 8) thr = 0;
+        }
       }
     }
   } else {
@@ -1078,7 +1161,7 @@ function ctl(c) {
   return [thr, st, dr];
 }
 
-const JOY_LO = 60, JOY_HI = 200, JOY_MIN = .55;   // joystick hıza duyarlı direksiyon (yukarıdaki SPD_* ile aynı)
+const JOY_LO = 60, JOY_HI = 200, JOY_MIN = .72;   // joystick hıza duyarlı direksiyon (yukarıdaki SPD_* ile aynı)
 const BOT_TOP = 238;   // botların rubber-band dahil ulaşabileceği mutlak hız tavanı (oyuncu: 205)
 
 function rubber(c, dt) {

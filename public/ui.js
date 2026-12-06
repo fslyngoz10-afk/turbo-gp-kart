@@ -96,6 +96,8 @@ function itemHTML(it) {
   if (it.id === 'start') return `<span class="ic">${resumeRace ? '↻' : '▶'}</span><span class="lb">${it.label}</span><span class="go"><i>›</i><i>›</i><i>›</i></span>`;
   if (it.id === 'online') return '<span class="ic">☍</span><span class="lb">ONLINE YARIŞ</span><span class="vl" style="color:var(--c)">RAKİP BUL</span>';
   if (it.id === 'lb') return '<span class="ic">♛</span><span class="lb">LİDERLİK TABLOSU</span><span class="vl" style="color:var(--y)">EN HIZLILAR</span>';
+  if (it.id === 'friends') return `<span class="ic">☻</span><span class="lb">ARKADAŞLAR</span><span class="vl" style="color:${/İSTEK/.test(it.val) ? '#4ade80' : 'var(--c)'}">${it.val}</span>`;
+  if (it.id === 'cups') return `<span class="ic">★</span><span class="lb">KUPALARIM</span><span class="vl" style="color:var(--y)">${it.val}</span>`;
   if (it.id === 'veh') return `<span class="ic">◈</span><span class="lb">ARAÇ</span><span class="vl"><span class="vpv">${kartOf(cars[2])}</span><button class="arr" data-dir="-1" tabindex="-1">◀</button><span style="color:#ffe040;min-width:5.4em;text-align:center">${it.val}</span><button class="arr" data-dir="1" tabindex="-1">▶</button></span>`;
   if (it.id === 'map') return `<span class="ic">⚑</span><span class="lb">PİST</span><span class="vl"><button class="arr" data-dir="-1" tabindex="-1">◀</button><span>${it.val}</span><button class="arr" data-dir="1" tabindex="-1">▶</button></span>`;
   if (it.id === 'diff') {
